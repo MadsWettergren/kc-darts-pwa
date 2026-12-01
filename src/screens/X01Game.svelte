@@ -1,0 +1,267 @@
+<script lang="ts">
+  import {
+    createGame,
+    reduce,
+    type Action,
+    type GameSetup,
+  } from "../engines/x01";
+
+  let { setup }: { setup: GameSetup } = $props();
+
+  // The engine only ever returns new objects, so the state is not made deeply reactive.
+  // svelte-ignore state_referenced_locally
+  let game = $state.raw(createGame(setup));
+  let bust = $state(false);
+  let bustTimer: ReturnType<typeof setTimeout> | undefined;
+  let dialog = $state<HTMLDialogElement>();
+
+  const padValues = [...Array.from({ length: 20 }, (_, i) => i + 1), 25];
+
+  const active = $derived(game.players[game.activeIndex]);
+  const winner = $derived(game.players.find((p) => p.id === game.winnerId));
+  const pending = $derived(
+    game.status === "roundWon" || game.status === "gameWon",
+  );
+
+  function dispatch(action: Action) {
+    const next = reduce(game, action);
+    if (next === game) {
+      // The engine ignored it. For a tap in play, that means a bust.
+      if (action.type === "tap" && game.status === "playing") flashBust();
+      return;
+    }
+    game = next;
+  }
+
+  function flashBust() {
+    bust = true;
+    clearTimeout(bustTimer);
+    bustTimer = setTimeout(() => (bust = false), 900);
+  }
+
+  function newGame() {
+    game = createGame(setup);
+  }
+
+  // Open and close the native dialog to match the game status.
+  $effect(() => {
+    if (!dialog) return;
+    if (pending && !dialog.open) dialog.showModal();
+    if (!pending && dialog.open) dialog.close();
+  });
+
+  // Esc on the dialog counts as Cancel.
+  function onDialogCancel(event: Event) {
+    event.preventDefault();
+    dispatch({ type: "undo" });
+  }
+</script>
+
+<main>
+  <header>
+    <h1>{game.startScore}</h1>
+    <span>Først til: {game.firstTo}</span>
+  </header>
+
+  <section class="players">
+    {#each game.players as player, i (player.id)}
+      <div class="card" class:active={i === game.activeIndex}>
+        <span class="name">{player.name}</span>
+        <span class="points">{player.points}</span>
+        <span class="wins">Sejre: {player.wins}</span>
+      </div>
+    {/each}
+  </section>
+
+  {#if game.status === "finished"}
+    <section class="done">
+      <p>{winner?.name} har vundet spillet!</p>
+      <button class="primary" onclick={newGame}>Nyt spil</button>
+    </section>
+  {:else}
+    <section class="turn">
+      <div class="current">
+        <span class="name">{active.name}</span>
+        <span class="points" class:bust>{active.points}</span>
+        <span class="hint" role="status">
+          {bust ? "Kastet ignoreret: over 0 point" : ""}
+        </span>
+      </div>
+      <div class="actions">
+        <button onclick={() => dispatch({ type: "undo" })}>Fortryd</button>
+        <button class="primary" onclick={() => dispatch({ type: "confirm" })}>
+          Bekræft
+        </button>
+      </div>
+    </section>
+
+    <section class="pad">
+      {#each padValues as value (value)}
+        <button
+          class:bull={value === 25}
+          onclick={() => dispatch({ type: "tap", value })}
+        >
+          {value === 25 ? "Bull" : value}
+        </button>
+      {/each}
+    </section>
+  {/if}
+
+  <dialog bind:this={dialog} oncancel={onDialogCancel}>
+    <p>
+      {winner?.name}
+      {game.status === "gameWon" ? "har vundet spillet!" : "har vundet runden!"}
+      Bekræft?
+    </p>
+    <div class="actions">
+      <button onclick={() => dispatch({ type: "undo" })}>Annuller</button>
+      <button class="primary" onclick={() => dispatch({ type: "confirmWin" })}>
+        Bekræft
+      </button>
+    </div>
+  </dialog>
+</main>
+
+<style>
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  .players {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .card {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .card.active {
+    border-color: var(--blue);
+  }
+
+  .card.active .name {
+    color: var(--blue);
+  }
+
+  .name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .points {
+    font-size: clamp(1.75rem, 8vw, 2.5rem);
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .wins {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+  }
+
+  .turn {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .current {
+    display: grid;
+    gap: 0.25rem;
+    text-align: center;
+  }
+
+  .current .points {
+    font-size: clamp(2.5rem, 14vw, 4rem);
+  }
+
+  .hint {
+    min-height: 1.25rem;
+    color: var(--red);
+    font-size: 0.9rem;
+  }
+
+  .points.bust {
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    25% {
+      transform: translateX(-8px);
+    }
+    75% {
+      transform: translateX(8px);
+    }
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .primary {
+    background: var(--green);
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+  }
+
+  .pad button {
+    padding: 0.9rem 0;
+    font-size: 1.1rem;
+  }
+
+  .pad .bull {
+    grid-column: 1 / -1;
+    background: var(--pink);
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+
+  .done {
+    text-align: center;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  dialog {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    max-width: min(24rem, 90vw);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+</style>
