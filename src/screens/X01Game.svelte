@@ -5,6 +5,7 @@
     type Action,
     type GameSetup,
   } from "../engines/x01";
+  import { t } from "../i18n/index.svelte";
 
   let { setup }: { setup: GameSetup } = $props();
 
@@ -60,7 +61,7 @@
 <main>
   <header>
     <h1>{game.startScore}</h1>
-    <span>Først til: {game.firstTo}</span>
+    <span>{t("game.firstTo", { n: game.firstTo })}</span>
   </header>
 
   <section class="players">
@@ -68,31 +69,31 @@
       <div class="card" class:active={i === game.activeIndex}>
         <span class="name">{player.name}</span>
         <span class="points">{player.points}</span>
-        <span class="wins">Sejre: {player.wins}</span>
+        <span class="wins">{t("game.wins", { n: player.wins })}</span>
       </div>
     {/each}
   </section>
 
   {#if game.status === "finished"}
     <section class="done">
-      <p>{winner?.name} har vundet spillet!</p>
-      <button class="primary" onclick={newGame}>Nyt spil</button>
+      <p>{t("game.wonBanner", { name: winner?.name ?? "" })}</p>
+      <button class="primary" onclick={newGame}>{t("game.newGame")}</button>
     </section>
   {:else}
     <section class="turn">
       <div class="current">
         <div class="who">
           <span class="name">{active.name}</span>
-          <span class="hint" role="status">
-            {bust ? "Kastet ignoreret: over 0 point" : ""}
-          </span>
+          <span class="hint" role="status">{bust ? t("game.bust") : ""}</span>
         </div>
         <span class="points" class:bust>{active.points}</span>
       </div>
       <div class="actions">
-        <button onclick={() => dispatch({ type: "undo" })}>Fortryd</button>
+        <button onclick={() => dispatch({ type: "undo" })}>
+          {t("common.undo")}
+        </button>
         <button class="primary" onclick={() => dispatch({ type: "confirm" })}>
-          Bekræft
+          {t("common.confirm")}
         </button>
       </div>
     </section>
@@ -103,7 +104,7 @@
           class:bull={value === 25}
           onclick={() => dispatch({ type: "tap", value })}
         >
-          {value === 25 ? "Bull" : value}
+          {value === 25 ? t("pad.bull") : value}
         </button>
       {/each}
     </section>
@@ -111,14 +112,16 @@
 
   <dialog bind:this={dialog} oncancel={onDialogCancel}>
     <p>
-      {winner?.name}
-      {game.status === "gameWon" ? "har vundet spillet!" : "har vundet runden!"}
-      Bekræft?
+      {t(game.status === "gameWon" ? "dialog.gameWon" : "dialog.roundWon", {
+        name: winner?.name ?? "",
+      })}
     </p>
     <div class="actions">
-      <button onclick={() => dispatch({ type: "undo" })}>Annuller</button>
+      <button onclick={() => dispatch({ type: "undo" })}>
+        {t("common.cancel")}
+      </button>
       <button class="primary" onclick={() => dispatch({ type: "confirmWin" })}>
-        Bekræft
+        {t("common.confirm")}
       </button>
     </div>
   </dialog>
