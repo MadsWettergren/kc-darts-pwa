@@ -6,6 +6,8 @@
     type GameSetup,
   } from "../engines/x01";
   import { t } from "../i18n/index.svelte";
+  import { replace, setLeaveGuard } from "../router.svelte";
+  import { endSession } from "../session.svelte";
 
   let { setup }: { setup: GameSetup } = $props();
 
@@ -15,6 +17,7 @@
   let bust = $state(false);
   let bustTimer: ReturnType<typeof setTimeout> | undefined;
   let dialog = $state<HTMLDialogElement>();
+  let leaveDialog = $state<HTMLDialogElement>();
 
   const padValues = [...Array.from({ length: 20 }, (_, i) => i + 1), 25];
 
@@ -51,17 +54,37 @@
     if (!pending && dialog.open) dialog.close();
   });
 
-  // Esc on the dialog counts as Cancel.
+  // Esc on the win dialog counts as Cancel.
   function onDialogCancel(event: Event) {
     event.preventDefault();
     dispatch({ type: "undo" });
+  }
+
+  // The browser's Back button and the Android back gesture ask before leaving a game.
+  $effect(() => {
+    setLeaveGuard({
+      shouldBlock: () => game.status !== "finished",
+      onBlocked: () => {
+        if (leaveDialog && !leaveDialog.open) leaveDialog.showModal();
+      },
+    });
+    return () => setLeaveGuard(null);
+  });
+
+  function leave() {
+    leaveDialog?.close();
+    setLeaveGuard(null);
+    // Replace, so the browser's Back does not return into the game just left.
+    replace("/");
+    endSession();
   }
 </script>
 
 <main>
   <header>
+    <button onclick={() => leaveDialog?.showModal()}>{t("game.leave")}</button>
     <h1>{game.startScore}</h1>
-    <span>{t("game.firstTo", { n: game.firstTo })}</span>
+    <span class="first">{t("game.firstTo", { n: game.firstTo })}</span>
   </header>
 
   <section class="players">
@@ -77,7 +100,10 @@
   {#if game.status === "finished"}
     <section class="done">
       <p>{t("game.wonBanner", { name: winner?.name ?? "" })}</p>
-      <button class="primary" onclick={newGame}>{t("game.newGame")}</button>
+      <div class="actions">
+        <button onclick={leave}>{t("game.toMenu")}</button>
+        <button class="primary" onclick={newGame}>{t("game.newGame")}</button>
+      </div>
     </section>
   {:else}
     <section class="turn">
@@ -125,6 +151,15 @@
       </button>
     </div>
   </dialog>
+
+  <dialog bind:this={leaveDialog}>
+    <p><strong>{t("game.leaveTitle")}</strong></p>
+    <p>{t("game.leaveText")}</p>
+    <div class="actions">
+      <button onclick={() => leaveDialog?.close()}>{t("common.cancel")}</button>
+      <button class="primary" onclick={leave}>{t("game.leave")}</button>
+    </div>
+  </dialog>
 </main>
 
 <style>
@@ -140,8 +175,12 @@
 
   header {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .first {
+    margin-left: auto;
   }
 
   h1 {

@@ -10,14 +10,13 @@
   <h1>{t("app.title")}</h1>
 
   <section class="modes">
-    <!-- 501 and 301 start a temporary game until the player select screen exists. -->
-    <button class="mode" onclick={() => navigate("/game/501")}>
+    <button class="mode" onclick={() => navigate("/select/501")}>
       {t("mode.501")}
     </button>
     <button class="mode" disabled>
       {t("mode.mickeyMouse")}<small>{t("common.comingSoon")}</small>
     </button>
-    <button class="mode" onclick={() => navigate("/game/301")}>
+    <button class="mode" onclick={() => navigate("/select/301")}>
       {t("mode.301")}
     </button>
     <button class="mode" disabled>

@@ -46,6 +46,29 @@ export const da = {
   'players.error.storage': 'Kunne ikke gemme eller hente spillere. Prøv igen.',
 
   'leaderboard.title': 'Rangliste',
+
+  'common.moveUp': 'Flyt op',
+  'common.moveDown': 'Flyt ned',
+
+  'game.leave': 'Forlad',
+  'game.leaveTitle': 'Forlad spillet?',
+  'game.leaveText': 'Spillet gemmes ikke endnu.',
+  'game.toMenu': 'Til menuen',
+
+  'select.title': 'Vælg spillere',
+  'select.players': 'Spillere',
+  'select.selected': 'Valgte',
+  'select.settings': 'Spilindstillinger',
+  'select.select': 'Vælg',
+  'select.remove': 'Fjern',
+  'select.firstTo': 'Først til',
+  'select.fewer': 'Færre',
+  'select.more': 'Flere',
+  'select.start': 'Start spil',
+  'select.needMore': 'Vælg mindst {min} spillere.',
+  'select.noPlayers': 'Du har ingen spillere endnu.',
+  'select.addPlayers': 'Opret spillere',
+  'select.nobodySelected': 'Vælg spillere til venstre.',
 } as const;
 
 export type MessageKey = keyof typeof da;

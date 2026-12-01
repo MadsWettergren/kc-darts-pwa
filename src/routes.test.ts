@@ -15,15 +15,22 @@ describe('parseRoute', () => {
     expect(parseRoute('#/players/')).toEqual({ name: 'players' });
   });
 
-  it('finds a game by mode', () => {
+  it('finds the select screen and a game by mode', () => {
+    expect(parseRoute('#/select/501')).toEqual({ name: 'select', mode: 501 });
+    expect(parseRoute('#/select/301')).toEqual({ name: 'select', mode: 301 });
     expect(parseRoute('#/game/501')).toEqual({ name: 'game', mode: 501 });
     expect(parseRoute('#/game/301')).toEqual({ name: 'game', mode: 301 });
   });
 
-  it.each(['#/game', '#/game/401', '#/game/501/extra', '#/nonsense', '#/players/extra'])(
-    'falls back to the menu for %j',
-    (hash) => {
-      expect(parseRoute(hash)).toEqual({ name: 'menu' });
-    },
-  );
+  it.each([
+    '#/game',
+    '#/game/401',
+    '#/game/501/extra',
+    '#/select',
+    '#/select/401',
+    '#/nonsense',
+    '#/players/extra',
+  ])('falls back to the menu for %j', (hash) => {
+    expect(parseRoute(hash)).toEqual({ name: 'menu' });
+  });
 });

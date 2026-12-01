@@ -40,10 +40,10 @@ export interface GameSetup {
   players: { id: string; name: string }[];
 }
 
-const MIN_PLAYERS = 2;
-const MAX_PLAYERS = 8;
-const MIN_FIRST_TO = 1;
-const MAX_FIRST_TO = 10;
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 8;
+export const MIN_FIRST_TO = 1;
+export const MAX_FIRST_TO = 10;
 
 export function createGame(setup: GameSetup): X01State {
   const { startScore, firstTo, players } = setup;
