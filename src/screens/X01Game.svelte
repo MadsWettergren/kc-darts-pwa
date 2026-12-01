@@ -235,18 +235,6 @@
     }
   }
 
-  .actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-  }
-
-  .primary {
-    background: var(--green);
-    color: #0a0a0a;
-    font-weight: 600;
-  }
-
   .pad {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -270,18 +258,5 @@
     text-align: center;
     display: grid;
     gap: 0.75rem;
-  }
-
-  dialog {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.25rem;
-    max-width: min(24rem, 90vw);
-  }
-
-  dialog::backdrop {
-    background: rgb(0 0 0 / 0.5);
   }
 </style>

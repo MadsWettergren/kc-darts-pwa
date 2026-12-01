@@ -49,3 +49,28 @@ button {
   /* stops double-tap zoom, which would swallow fast taps on a phone */
   touch-action: manipulation;
 }
+
+.primary {
+  background: var(--green);
+  color: #0a0a0a;
+  font-weight: 600;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+dialog {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  width: min(24rem, 90vw);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
