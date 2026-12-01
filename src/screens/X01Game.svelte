@@ -1,19 +1,12 @@
 <script lang="ts">
-  import {
-    createGame,
-    reduce,
-    type Action,
-    type GameSetup,
-  } from "../engines/x01";
+  import { reduce, type Action, type X01State } from "../engines/x01";
   import { t } from "../i18n/index.svelte";
   import { replace, setLeaveGuard } from "../router.svelte";
-  import { endSession } from "../session.svelte";
+  import { endGame, session, setGame, startGame } from "../session.svelte";
 
-  let { setup }: { setup: GameSetup } = $props();
+  // App.svelte only shows this screen while a game exists.
+  const game = $derived(session.game as X01State);
 
-  // The engine only ever returns new objects, so the state is not made deeply reactive.
-  // svelte-ignore state_referenced_locally
-  let game = $state.raw(createGame(setup));
   let bust = $state(false);
   let bustTimer: ReturnType<typeof setTimeout> | undefined;
   let dialog = $state<HTMLDialogElement>();
@@ -34,7 +27,7 @@
       if (action.type === "tap" && game.status === "playing") flashBust();
       return;
     }
-    game = next;
+    setGame(next); // updates the screen and saves the game
   }
 
   function flashBust() {
@@ -44,7 +37,11 @@
   }
 
   function newGame() {
-    game = createGame(setup);
+    startGame({
+      startScore: game.startScore,
+      firstTo: game.firstTo,
+      players: game.players.map(({ id, name }) => ({ id, name })),
+    });
   }
 
   // Open and close the native dialog to match the game status.
@@ -74,9 +71,11 @@
   function leave() {
     leaveDialog?.close();
     setLeaveGuard(null);
+    const finished = game.status === "finished";
     // Replace, so the browser's Back does not return into the game just left.
     replace("/");
-    endSession();
+    // An unfinished game stays saved, so it can be continued from the menu.
+    if (finished) endGame();
   }
 </script>
 
@@ -110,7 +109,13 @@
       <div class="current">
         <div class="who">
           <span class="name">{active.name}</span>
-          <span class="hint" role="status">{bust ? t("game.bust") : ""}</span>
+          <span class="hint" role="status">
+            {bust
+              ? t("game.bust")
+              : session.saveFailed
+                ? t("game.saveFailed")
+                : ""}
+          </span>
         </div>
         <span class="points" class:bust>{active.points}</span>
       </div>

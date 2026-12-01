@@ -1,6 +1,12 @@
 <script lang="ts">
   import { navigate } from "../router.svelte";
   import { t } from "../i18n/index.svelte";
+  import { session } from "../session.svelte";
+
+  // An unfinished game can be continued; a finished one has nothing left to continue.
+  const saved = $derived(
+    session.game && session.game.status !== "finished" ? session.game : null,
+  );
 
   const logo = import.meta.env.BASE_URL + "appicon.png";
 </script>
@@ -8,6 +14,21 @@
 <main>
   <img class="logo" src={logo} alt="" />
   <h1>{t("app.title")}</h1>
+
+  {#if saved}
+    <button
+      class="continue primary"
+      onclick={() => navigate("/game/" + saved.startScore)}
+    >
+      {t("menu.continue")}
+      <small>
+        {t("menu.continueDetail", {
+          mode: saved.startScore,
+          players: saved.players.map((p) => p.name).join(", "),
+        })}
+      </small>
+    </button>
+  {/if}
 
   <section class="modes">
     <button class="mode" onclick={() => navigate("/select/501")}>
@@ -81,5 +102,20 @@
   small {
     font-size: 0.7rem;
     font-weight: 400;
+  }
+  .continue {
+    width: 100%;
+    min-height: 4rem;
+    display: grid;
+    place-content: center;
+    gap: 0.2rem;
+    font-size: 1.1rem;
+  }
+
+  .continue small {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 </style>

@@ -11,7 +11,7 @@
   import type { Mode } from "../routes";
   import { t } from "../i18n/index.svelte";
   import { navigate } from "../router.svelte";
-  import { startSession } from "../session.svelte";
+  import { session, startGame } from "../session.svelte";
 
   let { mode }: { mode: Mode } = $props();
 
@@ -19,7 +19,8 @@
   let loaded = $state(false);
   let failed = $state(false);
   let selected = $state<PlayerRecord[]>([]); // the order here is the turn order
-  let firstTo = $state(3);
+  let firstTo = $state(2);
+  let replaceDialog = $state<HTMLDialogElement>();
 
   const available = $derived(
     all.filter((p) => !selected.some((s) => s.id === p.id)),
@@ -54,7 +55,14 @@
 
   function start() {
     if (!canStart) return;
-    startSession({
+    const existing = session.game;
+    if (existing && existing.status !== "finished") replaceDialog?.showModal();
+    else begin();
+  }
+
+  function begin() {
+    replaceDialog?.close();
+    startGame({
       startScore: mode,
       firstTo,
       players: selected.map(({ id, name }) => ({ id, name })),
@@ -164,6 +172,17 @@
       </button>
     </section>
   </div>
+
+  <dialog bind:this={replaceDialog}>
+    <p><strong>{t("select.replaceTitle")}</strong></p>
+    <p>{t("select.replaceText")}</p>
+    <div class="actions">
+      <button onclick={() => replaceDialog?.close()}>
+        {t("common.cancel")}
+      </button>
+      <button class="primary" onclick={begin}>{t("select.replace")}</button>
+    </div>
+  </dialog>
 </main>
 
 <style>

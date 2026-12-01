@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { router, replace } from "./router.svelte";
-  import { session } from "./session.svelte";
+  import { restoreSession, session } from "./session.svelte";
   import MenuScreen from "./screens/MenuScreen.svelte";
   import PlayersScreen from "./screens/PlayersScreen.svelte";
   import PlayerSelectScreen from "./screens/PlayerSelectScreen.svelte";
@@ -8,16 +9,24 @@
   import X01Game from "./screens/X01Game.svelte";
 
   const route = $derived(router.route);
-  const setup = $derived(session.setup);
+  const game = $derived(session.game);
 
-  // Opening #/game directly (a refresh, a bookmark) has no game to show yet.
-  // Autosave will change this later.
+  onMount(() => {
+    restoreSession();
+  });
+
+  // A refresh or a bookmark on #/game goes back to the saved game, if there is one.
   $effect(() => {
-    if (route.name === "game" && !setup) replace("/");
+    if (!session.ready || route.name !== "game") return;
+    if (!game) replace("/");
+    else if (game.startScore !== route.mode)
+      replace("/game/" + game.startScore);
   });
 </script>
 
-{#if route.name === "menu"}
+{#if !session.ready}
+  <!-- Looking for a saved game: this takes a few milliseconds. -->
+{:else if route.name === "menu"}
   <MenuScreen />
 {:else if route.name === "players"}
   <PlayersScreen />
@@ -25,8 +34,6 @@
   <LeaderboardScreen />
 {:else if route.name === "select"}
   <PlayerSelectScreen mode={route.mode} />
-{:else if route.name === "game" && setup}
-  {#key setup}
-    <X01Game {setup} />
-  {/key}
+{:else if route.name === "game" && game}
+  <X01Game />
 {/if}

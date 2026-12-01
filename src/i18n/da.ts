@@ -52,7 +52,7 @@ export const da = {
 
   'game.leave': 'Forlad',
   'game.leaveTitle': 'Forlad spillet?',
-  'game.leaveText': 'Spillet gemmes ikke endnu.',
+  'game.leaveText': 'Spillet gemmes, og du kan fortsætte det fra menuen.',
   'game.toMenu': 'Til menuen',
 
   'select.title': 'Vælg spillere',
@@ -69,6 +69,15 @@ export const da = {
   'select.noPlayers': 'Du har ingen spillere endnu.',
   'select.addPlayers': 'Opret spillere',
   'select.nobodySelected': 'Vælg spillere til venstre.',
+
+  'game.saveFailed': 'Spillet kunne ikke gemmes.',
+
+  'menu.continue': 'Fortsæt spil',
+  'menu.continueDetail': '{mode}: {players}',
+
+  'select.replaceTitle': 'Erstat det igangværende spil?',
+  'select.replaceText': 'Der er et gemt spil. Hvis du starter et nyt, bliver det gamle slettet.',
+  'select.replace': 'Erstat',
 } as const;
 
 export type MessageKey = keyof typeof da;
