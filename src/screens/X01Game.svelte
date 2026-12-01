@@ -81,11 +81,13 @@
   {:else}
     <section class="turn">
       <div class="current">
-        <span class="name">{active.name}</span>
+        <div class="who">
+          <span class="name">{active.name}</span>
+          <span class="hint" role="status">
+            {bust ? "Kastet ignoreret: over 0 point" : ""}
+          </span>
+        </div>
         <span class="points" class:bust>{active.points}</span>
-        <span class="hint" role="status">
-          {bust ? "Kastet ignoreret: over 0 point" : ""}
-        </span>
       </div>
       <div class="actions">
         <button onclick={() => dispatch({ type: "undo" })}>Fortryd</button>
@@ -126,9 +128,11 @@
   main {
     max-width: 40rem;
     margin: 0 auto;
-    padding: 1rem;
+    padding: 0.75rem;
     display: grid;
-    gap: 1rem;
+    gap: 0.6rem;
+    min-height: 100dvh;
+    grid-template-rows: auto auto auto 1fr;
   }
 
   header {
@@ -139,18 +143,19 @@
 
   h1 {
     margin: 0;
+    font-size: 1.25rem;
   }
 
   .players {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 0.4rem;
   }
 
   .card {
     display: grid;
-    gap: 0.25rem;
-    padding: 0.75rem;
+    gap: 0.1rem;
+    padding: 0.5rem 0.65rem;
     background: var(--card);
     border: 2px solid var(--border);
     border-radius: 12px;
@@ -172,35 +177,46 @@
   }
 
   .points {
-    font-size: clamp(1.75rem, 8vw, 2.5rem);
+    font-size: clamp(1.4rem, 6vw, 2rem);
     font-weight: 700;
     color: var(--green);
   }
 
   .wins {
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
 
   .turn {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
   }
 
   .current {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .who {
     display: grid;
-    gap: 0.25rem;
-    text-align: center;
+    min-width: 0;
+  }
+
+  .current .name {
+    color: var(--blue);
+    font-size: 1.1rem;
   }
 
   .current .points {
-    font-size: clamp(2.5rem, 14vw, 4rem);
+    font-size: clamp(2.25rem, 12vw, 3rem);
   }
 
   .hint {
-    min-height: 1.25rem;
+    min-height: 1.1rem;
     color: var(--red);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
 
   .points.bust {
@@ -231,11 +247,12 @@
   .pad {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 0.5rem;
+    grid-auto-rows: minmax(2.75rem, 1fr);
+    gap: 0.4rem;
   }
 
   .pad button {
-    padding: 0.9rem 0;
+    padding: 0;
     font-size: 1.1rem;
   }
 
