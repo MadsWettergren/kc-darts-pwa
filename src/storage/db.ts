@@ -15,12 +15,27 @@ export interface CurrentGameRecord {
   state: X01State;
 }
 
+export type LeaderboardMode = '501' | '301' | 'mickeyMouse' | 'bermuda';
+
+// One row per player and mode. The name is stored on the row on purpose, so a
+// deleted player's wins stay on the board.
+export interface LeaderboardRecord {
+  key: string; // `${mode}:${playerId}`
+  mode: LeaderboardMode;
+  playerId: string;
+  playerName: string;
+  wins: number; // games won
+  legs: number; // round wins that counted towards First to N
+}
+
 export type KcDartsDb = Dexie & {
   players: EntityTable<PlayerRecord, 'id'>;
   currentGame: EntityTable<CurrentGameRecord, 'id'>;
+  leaderboard: EntityTable<LeaderboardRecord, 'key'>;
 };
 
 export const db = new Dexie('kc-darts') as KcDartsDb;
+
 
 // Every schema change must get a NEW version number (with an upgrade step if data
 // has to move). Never edit a version that has already shipped, because players'
@@ -33,4 +48,11 @@ db.version(1).stores({
 db.version(2).stores({
   players: 'id, name',
   currentGame: 'id',
+});
+
+// Version 3 only adds a store again, so everything already saved stays as it is.
+db.version(3).stores({
+  players: 'id, name',
+  currentGame: 'id',
+  leaderboard: 'key, mode, playerId',
 });

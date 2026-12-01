@@ -12,6 +12,7 @@ import {
 
 beforeEach(async () => {
   await db.players.clear();
+  await db.leaderboard.clear();
 });
 
 const names = async () => (await listPlayers()).map((p) => p.name);
@@ -121,5 +122,30 @@ describe('deletePlayer', () => {
 
   it('rejects an unknown player', async () => {
     await expect(deletePlayer('nope')).rejects.toMatchObject({ code: 'notFound' });
+  });
+});
+
+describe('players and the leaderboard', () => {
+  const rowFor = (playerId: string) => ({
+    key: `501:${playerId}`,
+    mode: '501' as const,
+    playerId,
+    playerName: 'Anna',
+    wins: 2,
+    legs: 4,
+  });
+
+  it('renaming a player renames their leaderboard rows', async () => {
+    const anna = await addPlayer('Anna');
+    await db.leaderboard.put(rowFor(anna.id));
+    await renamePlayer(anna.id, 'Annika');
+    expect((await db.leaderboard.get(`501:${anna.id}`))?.playerName).toBe('Annika');
+  });
+
+  it('deleting a player keeps their leaderboard rows', async () => {
+    const anna = await addPlayer('Anna');
+    await db.leaderboard.put(rowFor(anna.id));
+    await deletePlayer(anna.id);
+    expect(await db.leaderboard.get(`501:${anna.id}`)).toMatchObject({ playerName: 'Anna', wins: 2 });
   });
 });

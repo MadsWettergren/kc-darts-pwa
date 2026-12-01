@@ -78,6 +78,14 @@ export const da = {
   'select.replaceTitle': 'Erstat det igangværende spil?',
   'select.replaceText': 'Der er et gemt spil. Hvis du starter et nyt, bliver det gamle slettet.',
   'select.replace': 'Erstat',
+
+  'game.recordFailed': 'Sejren kunne ikke gemmes på ranglisten.',
+
+  'leaderboard.games': 'Spil',
+  'leaderboard.legs': 'Runder',
+  'leaderboard.empty.title': '🎯 Ingen sejre endnu',
+  'leaderboard.empty.text': 'Spil et spil for at komme på ranglisten!',
+  'leaderboard.error': 'Kunne ikke hente ranglisten. Prøv igen.',
 } as const;
 
 export type MessageKey = keyof typeof da;

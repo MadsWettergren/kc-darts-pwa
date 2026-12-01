@@ -1,0 +1,146 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createGame, reduce, type StartScore, type X01State } from '../engines/x01';
+import { loadCurrentGame, saveCurrentGame } from './currentGame';
+import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
+import { getLeaderboard, rankRows, recordFinishedGame } from './leaderboard';
+
+const PLAYERS = [
+  { id: 'a', name: 'Anna' },
+  { id: 'b', name: 'Ben' },
+];
+
+// Lets the given player win the current round, and confirms the win.
+function winRound(state: X01State, winnerId: string): X01State {
+  let s = state;
+  while (s.players[s.activeIndex].id !== winnerId) s = reduce(s, { type: 'confirm' });
+  while (s.status === 'playing') {
+    const points = s.players[s.activeIndex].points;
+    s = reduce(s, { type: 'tap', value: Math.min(20, points) });
+  }
+  return reduce(s, { type: 'confirmWin' });
+}
+
+// Plays a whole game, given who wins each round in turn.
+function playGame(
+  startScore: StartScore,
+  firstTo: number,
+  roundWinners: string[],
+  players = PLAYERS,
+): X01State {
+  return roundWinners.reduce(
+    (s, id) => winRound(s, id),
+    createGame({ startScore, firstTo, players }),
+  );
+}
+
+const row = (
+  mode: LeaderboardMode,
+  playerId: string,
+  playerName: string,
+  wins: number,
+  legs: number,
+): LeaderboardRecord => ({ key: `${mode}:${playerId}`, mode, playerId, playerName, wins, legs });
+
+beforeEach(async () => {
+  await db.leaderboard.clear();
+  await db.currentGame.clear();
+});
+
+describe('recordFinishedGame', () => {
+  it('refuses a game that is not finished', async () => {
+    const unfinished = createGame({ startScore: 301, firstTo: 2, players: PLAYERS });
+    await expect(recordFinishedGame(unfinished)).rejects.toThrow();
+    expect(await db.leaderboard.count()).toBe(0);
+  });
+
+  it('gives the winner a game win, and everyone their round wins', async () => {
+    const game = playGame(301, 2, ['b', 'a', 'a']);
+    expect(game.status).toBe('finished');
+    await recordFinishedGame(game);
+
+    expect(await db.leaderboard.get('301:a')).toMatchObject({ wins: 1, legs: 2 });
+    expect(await db.leaderboard.get('301:b')).toMatchObject({ wins: 0, legs: 1 });
+  });
+
+  it('adds up over several games', async () => {
+    await recordFinishedGame(playGame(301, 2, ['a', 'a']));
+    await recordFinishedGame(playGame(301, 2, ['a', 'a']));
+    expect(await db.leaderboard.get('301:a')).toMatchObject({ wins: 2, legs: 4 });
+  });
+
+  it('keeps 301 and 501 apart', async () => {
+    await recordFinishedGame(playGame(301, 1, ['a']));
+    await recordFinishedGame(playGame(501, 1, ['b']));
+
+    expect((await getLeaderboard('301')).map((r) => r.playerName)).toEqual(['Anna']);
+    expect((await getLeaderboard('501')).map((r) => r.playerName)).toEqual(['Ben']);
+  });
+
+  it('follows a renamed player', async () => {
+    await recordFinishedGame(playGame(301, 1, ['a']));
+    const renamed = [{ id: 'a', name: 'Annika' }, PLAYERS[1]];
+    await recordFinishedGame(playGame(301, 1, ['a'], renamed));
+    expect((await db.leaderboard.get('301:a'))?.playerName).toBe('Annika');
+  });
+
+  it('removes the saved game in the same step', async () => {
+    await saveCurrentGame(createGame({ startScore: 301, firstTo: 1, players: PLAYERS }));
+    expect(await loadCurrentGame()).not.toBeNull();
+
+    await recordFinishedGame(playGame(301, 1, ['a']));
+    expect(await loadCurrentGame()).toBeNull();
+  });
+});
+
+describe('getLeaderboard', () => {
+  it('lists only players with a win, best first, one mode at a time', async () => {
+    await db.leaderboard.bulkPut([
+      row('301', 'a', 'Anna', 3, 6),
+      row('301', 'b', 'Ben', 1, 2),
+      row('301', 'c', 'Clara', 0, 5),
+      row('501', 'd', 'David', 9, 18),
+    ]);
+    const rows = await getLeaderboard('301');
+    expect(rows.map((r) => r.playerName)).toEqual(['Anna', 'Ben']);
+    expect(rows.map((r) => r.rank)).toEqual([1, 2]);
+  });
+
+  it('is empty when nobody has won', async () => {
+    expect(await getLeaderboard('bermuda')).toEqual([]);
+  });
+});
+
+describe('rankRows', () => {
+  it('gives players equal on games and rounds the same rank', () => {
+    const ranked = rankRows([
+      row('301', 'a', 'Anna', 3, 5),
+      row('301', 'b', 'Ben', 3, 5),
+      row('301', 'c', 'Clara', 2, 9),
+      row('301', 'd', 'David', 1, 1),
+    ]);
+    expect(ranked.map((r) => r.rank)).toEqual([1, 1, 3, 4]);
+  });
+
+  it('breaks a tie on games with round wins, then with the name in Danish order', () => {
+    const ranked = rankRows([
+      row('301', 'a', 'Øjvind', 2, 4),
+      row('301', 'b', 'Zoe', 2, 4),
+      row('301', 'c', 'Æble', 2, 4),
+      row('301', 'd', 'Anna', 2, 6),
+    ]);
+    expect(ranked.map((r) => r.playerName)).toEqual(['Anna', 'Zoe', 'Æble', 'Øjvind']);
+    expect(ranked.map((r) => r.rank)).toEqual([1, 2, 2, 2]);
+  });
+
+  it('leaves out players without a game win', () => {
+    expect(rankRows([row('301', 'a', 'Anna', 0, 3)])).toEqual([]);
+  });
+
+  it('does not change the rows it is given', () => {
+    const rows = [row('301', 'a', 'Anna', 1, 1), row('301', 'b', 'Ben', 2, 2)];
+    const before = structuredClone(rows);
+    rankRows(rows);
+    expect(rows).toEqual(before);
+  });
+});

@@ -99,6 +99,9 @@
   {#if game.status === "finished"}
     <section class="done">
       <p>{t("game.wonBanner", { name: winner?.name ?? "" })}</p>
+      <p class="hint" role="alert">
+        {session.saveFailed ? t("game.recordFailed") : ""}
+      </p>
       <div class="actions">
         <button onclick={leave}>{t("game.toMenu")}</button>
         <button class="primary" onclick={newGame}>{t("game.newGame")}</button>
