@@ -1,9 +1,11 @@
-import { createGame, type GameSetup, type X01State } from './engines/x01';
+import { createGame as createCricket, type CricketSetup } from './engines/cricket';
+import { createGame as createX01, type GameSetup as X01Setup } from './engines/x01';
+import { gameStatus, type Game } from './games';
 import { clearCurrentGame, loadCurrentGame, saveCurrentGame } from './storage/currentGame';
 import { recordFinishedGame } from './storage/leaderboard';
 
-// The engine only ever returns new objects, so the state is not made deeply reactive.
-let game = $state.raw<X01State | null>(null);
+// The engines only ever return new objects, so the game is not made deeply reactive.
+let game = $state.raw<Game | null>(null);
 let ready = $state(false); // true once the saved game has been looked up
 let saveFailed = $state(false);
 
@@ -31,12 +33,13 @@ export async function restoreSession() {
 
 // A game that has just finished is recorded on the leaderboard, which also removes the
 // save, all in one step. Anything else is just saved.
-function persist(state: X01State, previous: X01State | null) {
+function persist(next: Game, previous: Game | null) {
   let job: Promise<void>;
-  if (state.status === 'finished') {
-    job = previous?.status === 'finished' ? Promise.resolve() : recordFinishedGame(state);
+  if (gameStatus(next) === 'finished') {
+    const alreadyRecorded = previous !== null && gameStatus(previous) === 'finished';
+    job = alreadyRecorded ? Promise.resolve() : recordFinishedGame(next);
   } else {
-    job = saveCurrentGame(state);
+    job = saveCurrentGame(next);
   }
   job.then(
     () => (saveFailed = false),
@@ -45,14 +48,18 @@ function persist(state: X01State, previous: X01State | null) {
 }
 
 // Every change to the game goes through here, so every change is saved.
-export function setGame(next: X01State) {
+export function setGame(next: Game) {
   const previous = game;
   game = next;
   persist(next, previous);
 }
 
-export function startGame(setup: GameSetup) {
-  setGame(createGame(setup));
+export function startX01(setup: X01Setup) {
+  setGame({ kind: 'x01', state: createX01(setup) });
+}
+
+export function startCricket(setup: CricketSetup) {
+  setGame({ kind: 'cricket', state: createCricket(setup) });
 }
 
 export function endGame() {

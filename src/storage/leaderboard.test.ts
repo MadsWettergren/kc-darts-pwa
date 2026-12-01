@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
+import * as cricket from '../engines/cricket';
 import { createGame, reduce, type StartScore, type X01State } from '../engines/x01';
+import type { Game } from '../games';
 import { loadCurrentGame, saveCurrentGame } from './currentGame';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
 import { getLeaderboard, rankRows, recordFinishedGame } from './leaderboard';
@@ -9,6 +11,9 @@ const PLAYERS = [
   { id: 'a', name: 'Anna' },
   { id: 'b', name: 'Ben' },
 ];
+
+const x01Game = (state: X01State): Game => ({ kind: 'x01', state });
+const cricketGame = (state: cricket.CricketState): Game => ({ kind: 'cricket', state });
 
 // Lets the given player win the current round, and confirms the win.
 function winRound(state: X01State, winnerId: string): X01State {
@@ -21,7 +26,7 @@ function winRound(state: X01State, winnerId: string): X01State {
   return reduce(s, { type: 'confirmWin' });
 }
 
-// Plays a whole game, given who wins each round in turn.
+// Plays a whole X01 game, given who wins each round in turn.
 function playGame(
   startScore: StartScore,
   firstTo: number,
@@ -32,6 +37,15 @@ function playGame(
     (s, id) => winRound(s, id),
     createGame({ startScore, firstTo, players }),
   );
+}
+
+// Anna closes all nine targets and wins a First to 1 game.
+function finishedCricketGame(): cricket.CricketState {
+  let s = cricket.createGame({ firstTo: 1, players: PLAYERS });
+  for (const target of cricket.TARGETS) {
+    for (let i = 0; i < 3; i++) s = cricket.reduce(s, { type: 'tap', target });
+  }
+  return cricket.reduce(s, { type: 'confirmWin' });
 }
 
 const row = (
@@ -50,45 +64,59 @@ beforeEach(async () => {
 describe('recordFinishedGame', () => {
   it('refuses a game that is not finished', async () => {
     const unfinished = createGame({ startScore: 301, firstTo: 2, players: PLAYERS });
-    await expect(recordFinishedGame(unfinished)).rejects.toThrow();
+    await expect(recordFinishedGame(x01Game(unfinished))).rejects.toThrow();
+    const unfinishedCricket = cricket.createGame({ firstTo: 2, players: PLAYERS });
+    await expect(recordFinishedGame(cricketGame(unfinishedCricket))).rejects.toThrow();
     expect(await db.leaderboard.count()).toBe(0);
   });
 
   it('gives the winner a game win, and everyone their round wins', async () => {
     const game = playGame(301, 2, ['b', 'a', 'a']);
     expect(game.status).toBe('finished');
-    await recordFinishedGame(game);
+    await recordFinishedGame(x01Game(game));
 
     expect(await db.leaderboard.get('301:a')).toMatchObject({ wins: 1, legs: 2 });
     expect(await db.leaderboard.get('301:b')).toMatchObject({ wins: 0, legs: 1 });
   });
 
   it('adds up over several games', async () => {
-    await recordFinishedGame(playGame(301, 2, ['a', 'a']));
-    await recordFinishedGame(playGame(301, 2, ['a', 'a']));
+    await recordFinishedGame(x01Game(playGame(301, 2, ['a', 'a'])));
+    await recordFinishedGame(x01Game(playGame(301, 2, ['a', 'a'])));
     expect(await db.leaderboard.get('301:a')).toMatchObject({ wins: 2, legs: 4 });
   });
 
   it('keeps 301 and 501 apart', async () => {
-    await recordFinishedGame(playGame(301, 1, ['a']));
-    await recordFinishedGame(playGame(501, 1, ['b']));
+    await recordFinishedGame(x01Game(playGame(301, 1, ['a'])));
+    await recordFinishedGame(x01Game(playGame(501, 1, ['b'])));
 
     expect((await getLeaderboard('301')).map((r) => r.playerName)).toEqual(['Anna']);
     expect((await getLeaderboard('501')).map((r) => r.playerName)).toEqual(['Ben']);
   });
 
+  it('records a Mickey Mouse game under its own mode', async () => {
+    const game = finishedCricketGame();
+    expect(game.status).toBe('finished');
+    await recordFinishedGame(cricketGame(game));
+
+    expect(await db.leaderboard.get('mickeyMouse:a')).toMatchObject({ wins: 1, legs: 1 });
+    expect(await db.leaderboard.get('mickeyMouse:b')).toMatchObject({ wins: 0, legs: 0 });
+    expect((await getLeaderboard('mickeyMouse')).map((r) => r.playerName)).toEqual(['Anna']);
+    expect(await getLeaderboard('501')).toEqual([]);
+    expect(await getLeaderboard('301')).toEqual([]);
+  });
+
   it('follows a renamed player', async () => {
-    await recordFinishedGame(playGame(301, 1, ['a']));
+    await recordFinishedGame(x01Game(playGame(301, 1, ['a'])));
     const renamed = [{ id: 'a', name: 'Annika' }, PLAYERS[1]];
-    await recordFinishedGame(playGame(301, 1, ['a'], renamed));
+    await recordFinishedGame(x01Game(playGame(301, 1, ['a'], renamed)));
     expect((await db.leaderboard.get('301:a'))?.playerName).toBe('Annika');
   });
 
   it('removes the saved game in the same step', async () => {
-    await saveCurrentGame(createGame({ startScore: 301, firstTo: 1, players: PLAYERS }));
+    await saveCurrentGame(x01Game(createGame({ startScore: 301, firstTo: 1, players: PLAYERS })));
     expect(await loadCurrentGame()).not.toBeNull();
 
-    await recordFinishedGame(playGame(301, 1, ['a']));
+    await recordFinishedGame(x01Game(playGame(301, 1, ['a'])));
     expect(await loadCurrentGame()).toBeNull();
   });
 });

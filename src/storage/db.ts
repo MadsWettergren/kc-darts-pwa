@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { X01State } from '../engines/x01';
+import type { Game } from '../games';
 
 export interface PlayerRecord {
   id: string;
@@ -12,7 +12,7 @@ export interface CurrentGameRecord {
   id: 'current';
   version: number;
   savedAt: number;
-  state: X01State;
+  game: Game;
 }
 
 export type LeaderboardMode = '501' | '301' | 'mickeyMouse' | 'bermuda';

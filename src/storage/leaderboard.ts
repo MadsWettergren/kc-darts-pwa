@@ -1,4 +1,4 @@
-import type { X01State } from '../engines/x01';
+import { gameMode, gamePlayers, gameStatus, type Game } from '../games';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
 
 export const LEADERBOARD_MODES: LeaderboardMode[] = ['501', '301', 'mickeyMouse', 'bermuda'];
@@ -32,13 +32,14 @@ export async function getLeaderboard(mode: LeaderboardMode): Promise<RankedRow[]
 
 // Called once, when a game has been won and confirmed. The leaderboard rows and the
 // removal of the saved game happen in ONE transaction: either both happen, or neither.
-export async function recordFinishedGame(state: X01State): Promise<void> {
-  if (state.status !== 'finished') throw new Error('Only a finished game can be recorded');
+export async function recordFinishedGame(game: Game): Promise<void> {
+  if (gameStatus(game) !== 'finished') throw new Error('Only a finished game can be recorded');
 
-  const mode: LeaderboardMode = state.startScore === 301 ? '301' : '501';
+  const mode = gameMode(game);
+  const winnerId = game.state.winnerId;
 
   await db.transaction('rw', db.leaderboard, db.currentGame, async () => {
-    for (const player of state.players) {
+    for (const player of gamePlayers(game)) {
       const key = `${mode}:${player.id}`;
       const existing = await db.leaderboard.get(key);
       await db.leaderboard.put({
@@ -46,7 +47,7 @@ export async function recordFinishedGame(state: X01State): Promise<void> {
         mode,
         playerId: player.id,
         playerName: player.name,
-        wins: (existing?.wins ?? 0) + (player.id === state.winnerId ? 1 : 0),
+        wins: (existing?.wins ?? 0) + (player.id === winnerId ? 1 : 0),
         legs: (existing?.legs ?? 0) + player.wins,
       });
     }

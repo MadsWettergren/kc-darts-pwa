@@ -11,7 +11,8 @@
   import type { Mode } from "../routes";
   import { t } from "../i18n/index.svelte";
   import { navigate } from "../router.svelte";
-  import { session, startGame } from "../session.svelte";
+  import { isUnfinished, modeKey } from "../games";
+  import { session, startCricket, startX01 } from "../session.svelte";
 
   let { mode }: { mode: Mode } = $props();
 
@@ -55,18 +56,15 @@
 
   function start() {
     if (!canStart) return;
-    const existing = session.game;
-    if (existing && existing.status !== "finished") replaceDialog?.showModal();
+    if (session.game && isUnfinished(session.game)) replaceDialog?.showModal();
     else begin();
   }
 
   function begin() {
     replaceDialog?.close();
-    startGame({
-      startScore: mode,
-      firstTo,
-      players: selected.map(({ id, name }) => ({ id, name })),
-    });
+    const players = selected.map(({ id, name }) => ({ id, name }));
+    if (mode === "mickeyMouse") startCricket({ firstTo, players });
+    else startX01({ startScore: mode === "301" ? 301 : 501, firstTo, players });
     navigate("/game/" + mode);
   }
 </script>
@@ -74,7 +72,7 @@
 <main>
   <header>
     <button onclick={() => navigate("/")}>{t("common.back")}</button>
-    <h1>{t("select.title")}: {t(mode === 501 ? "mode.501" : "mode.301")}</h1>
+    <h1>{t("select.title")}: {t(modeKey[mode])}</h1>
   </header>
 
   <div class="panels">

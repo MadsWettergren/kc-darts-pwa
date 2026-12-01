@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { gameMode } from "./games";
   import { router, replace } from "./router.svelte";
   import { restoreSession, session } from "./session.svelte";
   import MenuScreen from "./screens/MenuScreen.svelte";
@@ -19,8 +20,7 @@
   $effect(() => {
     if (!session.ready || route.name !== "game") return;
     if (!game) replace("/");
-    else if (game.startScore !== route.mode)
-      replace("/game/" + game.startScore);
+    else if (gameMode(game) !== route.mode) replace("/game/" + gameMode(game));
   });
 </script>
 
@@ -35,5 +35,8 @@
 {:else if route.name === "select"}
   <PlayerSelectScreen mode={route.mode} />
 {:else if route.name === "game" && game}
-  <X01Game />
+  {#if game.kind === "x01"}
+    <X01Game />
+  {/if}
+  <!-- The Mickey Mouse screen joins here in the next step. -->
 {/if}

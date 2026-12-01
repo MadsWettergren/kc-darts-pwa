@@ -1,4 +1,6 @@
-export type Mode = 301 | 501;
+import { PLAYABLE_MODES, type PlayableMode } from './games';
+
+export type Mode = PlayableMode;
 
 export type Route =
   | { name: 'menu' }
@@ -12,7 +14,7 @@ export type Route =
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const [first, second] = parts;
-  const mode: Mode | null = second === '301' || second === '501' ? (Number(second) as Mode) : null;
+  const mode = PLAYABLE_MODES.find((m) => m === second);
 
   if (parts.length === 1 && first === 'players') return { name: 'players' };
   if (parts.length === 1 && first === 'leaderboard') return { name: 'leaderboard' };

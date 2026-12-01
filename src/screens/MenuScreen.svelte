@@ -2,10 +2,11 @@
   import { navigate } from "../router.svelte";
   import { t } from "../i18n/index.svelte";
   import { session } from "../session.svelte";
+  import { gameMode, gamePlayers, isUnfinished, modeKey } from "../games";
 
   // An unfinished game can be continued; a finished one has nothing left to continue.
   const saved = $derived(
-    session.game && session.game.status !== "finished" ? session.game : null,
+    session.game && isUnfinished(session.game) ? session.game : null,
   );
 
   const logo = import.meta.env.BASE_URL + "appicon.png";
@@ -18,13 +19,15 @@
   {#if saved}
     <button
       class="continue primary"
-      onclick={() => navigate("/game/" + saved.startScore)}
+      onclick={() => navigate("/game/" + gameMode(saved))}
     >
       {t("menu.continue")}
       <small>
         {t("menu.continueDetail", {
-          mode: saved.startScore,
-          players: saved.players.map((p) => p.name).join(", "),
+          mode: t(modeKey[gameMode(saved)]),
+          players: gamePlayers(saved)
+            .map((p) => p.name)
+            .join(", "),
         })}
       </small>
     </button>

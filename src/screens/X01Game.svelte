@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { reduce, type Action, type X01State } from "../engines/x01";
+  import { reduce, type Action } from "../engines/x01";
+  import type { Game } from "../games";
   import { t } from "../i18n/index.svelte";
   import { replace, setLeaveGuard } from "../router.svelte";
-  import { endGame, session, setGame, startGame } from "../session.svelte";
+  import { endGame, session, setGame, startX01 } from "../session.svelte";
 
-  // App.svelte only shows this screen while a game exists.
-  const game = $derived(session.game as X01State);
+  // App.svelte only shows this screen while an X01 game exists.
+  const game = $derived((session.game as Extract<Game, { kind: "x01" }>).state);
 
   let bust = $state(false);
   let bustTimer: ReturnType<typeof setTimeout> | undefined;
@@ -27,7 +28,7 @@
       if (action.type === "tap" && game.status === "playing") flashBust();
       return;
     }
-    setGame(next); // updates the screen and saves the game
+    setGame({ kind: "x01", state: next }); // updates the screen and saves the game
   }
 
   function flashBust() {
@@ -37,7 +38,7 @@
   }
 
   function newGame() {
-    startGame({
+    startX01({
       startScore: game.startScore,
       firstTo: game.firstTo,
       players: game.players.map(({ id, name }) => ({ id, name })),

@@ -15,19 +15,21 @@ describe('parseRoute', () => {
     expect(parseRoute('#/players/')).toEqual({ name: 'players' });
   });
 
-  it('finds the select screen and a game by mode', () => {
-    expect(parseRoute('#/select/501')).toEqual({ name: 'select', mode: 501 });
-    expect(parseRoute('#/select/301')).toEqual({ name: 'select', mode: 301 });
-    expect(parseRoute('#/game/501')).toEqual({ name: 'game', mode: 501 });
-    expect(parseRoute('#/game/301')).toEqual({ name: 'game', mode: 301 });
+  it('finds the select screen and a game for every playable mode', () => {
+    for (const mode of ['501', '301', 'mickeyMouse'] as const) {
+      expect(parseRoute(`#/select/${mode}`)).toEqual({ name: 'select', mode });
+      expect(parseRoute(`#/game/${mode}`)).toEqual({ name: 'game', mode });
+    }
   });
 
   it.each([
     '#/game',
     '#/game/401',
     '#/game/501/extra',
+    '#/game/mickey',
     '#/select',
     '#/select/401',
+    '#/select/bermuda', // not playable yet
     '#/nonsense',
     '#/players/extra',
   ])('falls back to the menu for %j', (hash) => {
