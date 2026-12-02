@@ -11,6 +11,7 @@
   import CricketGame from "./screens/CricketGame.svelte";
   import BermudaGame from "./screens/BermudaGame.svelte";
   import { initSound } from "./sound.svelte";
+  import { trackKeyboard } from "./viewport";
 
   const route = $derived(router.route);
   const game = $derived(session.game);
@@ -18,6 +19,7 @@
   onMount(() => {
     restoreSession();
     initSound();
+    trackKeyboard();
   });
 
   // A refresh or a bookmark on #/game goes back to the saved game, if there is one.
