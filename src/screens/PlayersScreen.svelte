@@ -13,12 +13,6 @@
   import type { MessageKey } from "../i18n/da";
   import { t } from "../i18n/index.svelte";
   import { navigate } from "../router.svelte";
-  import {
-    session,
-    startBermuda,
-    startCricket,
-    startX01,
-  } from "../session.svelte";
 
   const errorKey: Record<PlayerErrorCode, MessageKey> = {
     empty: "players.error.empty",
@@ -134,7 +128,14 @@
       <h2>{editing ? t("players.editTitle") : t("players.addTitle")}</h2>
       <label>
         {t("players.nameLabel")}
-        <input bind:this={input} bind:value={name} autocomplete="off" />
+        <input
+          bind:this={input}
+          bind:value={name}
+          autocomplete="off"
+          autocapitalize="words"
+          autocorrect="off"
+          spellcheck="false"
+        />
       </label>
       <p class="error" role="alert">
         {error ? t(error, { max: MAX_NAME_LENGTH }) : ""}
