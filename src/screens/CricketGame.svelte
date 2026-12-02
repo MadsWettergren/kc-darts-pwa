@@ -1,13 +1,7 @@
 <script lang="ts">
   import GameLayout from "../components/GameLayout.svelte";
   import PlayerCard from "../components/PlayerCard.svelte";
-  import {
-    TARGETS,
-    isDead,
-    reduce,
-    type Action,
-    type Target,
-  } from "../engines/cricket";
+  import { isDead, reduce, type Action, type Target } from "../engines/cricket";
   import type { Game } from "../games";
   import type { MessageKey } from "../i18n/da";
   import { t } from "../i18n/index.svelte";
@@ -158,7 +152,7 @@
       points={player.points}
       wins={player.wins}
       active={i === game.activeIndex && game.status !== "finished"}
-      marks={TARGETS.map((target) => player.marks[target])}
+      marks={PAD.map((target) => player.marks[target])}
     />
   {/each}
 {/snippet}

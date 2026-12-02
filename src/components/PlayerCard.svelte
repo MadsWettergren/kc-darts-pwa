@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t } from "../i18n/index.svelte";
 
-  // `marks` (0 to 3 for each of the nine targets) is only given by Mickey Mouse.
+  // `marks` (0 to 3 for each of the nine targets) is only given by Mickey Mouse,
+  // in the same order as LABELS: the numbers first, then Double, Treble and Bull.
   let {
     name,
     points,
@@ -16,9 +17,7 @@
     marks?: number[];
   } = $props();
 
-  const LABELS = ["20", "19", "18", "17", "16", "15", "B", "D", "T"];
-  // No mark, one mark, two marks, closed.
-  const SYMBOLS = ["", "/", "X", "⊗"];
+  const LABELS = ["20", "19", "18", "17", "16", "15", "D", "T", "B"];
 
   let el = $state<HTMLElement>();
 
@@ -45,7 +44,28 @@
       role="img"
       aria-label={LABELS.map((label, i) => `${label}: ${marks[i]}`).join(", ")}
     >
-      {#each marks as count, i (i)}<span>{SYMBOLS[count]}</span>{/each}
+      {#each marks as count, i (i)}
+        <!-- One mark is a slash, two an X, and a closed target an X in a circle. -->
+        <span class="m">
+          {#if count > 0}
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              {#if count === 1}
+                <path d="M5 11L11 5" />
+              {:else}
+                <path d="M5 5L11 11M11 5L5 11" />
+                {#if count >= 3}<circle cx="8" cy="8" r="6.5" />{/if}
+              {/if}
+            </svg>
+          {/if}
+        </span>
+      {/each}
     </div>
   {/if}
   <span class="pwins">
@@ -116,9 +136,22 @@
   .msyms {
     grid-area: syms;
     display: grid;
-    grid-template-columns: repeat(9, 1rem);
-    text-align: center;
-    font-size: 0.85rem;
+    grid-template-columns: repeat(9, 1.1rem);
+  }
+
+  /* Every cell is the same size, whatever mark it holds, so the columns always line up. */
+  .m {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    min-width: 0;
+  }
+
+  .m svg {
+    width: 100%;
+    max-width: 1.1rem;
+    height: auto;
   }
 
   .long {
@@ -162,14 +195,15 @@
       text-align: left;
     }
 
+    /* The labels and the marks share one grid, so each mark sits under its number. */
     .mlabels,
     .msyms {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      text-align: center;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
     }
 
     .mlabels {
+      text-align: center;
       font-size: 0.7rem;
       color: var(--text-muted);
     }
