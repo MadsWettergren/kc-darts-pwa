@@ -1,19 +1,19 @@
 <script lang="ts">
-  import GameLayout from "../components/GameLayout.svelte";
+  import GameShell from "../components/GameShell.svelte";
   import PlayerCard from "../components/PlayerCard.svelte";
   import { isDead, reduce, type Action, type Target } from "../engines/cricket";
   import type { Game } from "../games";
   import type { MessageKey } from "../i18n/da";
   import { t } from "../i18n/index.svelte";
-  import { replace, setLeaveGuard } from "../router.svelte";
-  import { endGame, session, setGame, startCricket } from "../session.svelte";
+  import { session, setGame, startCricket } from "../session.svelte";
 
   // App.svelte only shows this screen while a Mickey Mouse game exists.
   const game = $derived(
     (session.game as Extract<Game, { kind: "cricket" }>).state,
   );
 
-  // The pad's order. Bull comes last and gets a row of its own.
+  // The pad's order, which is also the order of the marks on a player card.
+  // Bull comes last and gets a row of its own on the pad.
   const PAD: Target[] = [
     "20",
     "19",
@@ -48,16 +48,11 @@
     none: "",
   };
 
-  let dialog = $state<HTMLDialogElement>();
-  let leaveDialog = $state<HTMLDialogElement>();
   let picker = $state<HTMLDialogElement>();
   let pickTarget = $state<"double" | "treble" | null>(null);
 
   const active = $derived(game.players[game.activeIndex]);
   const winner = $derived(game.players.find((p) => p.id === game.winnerId));
-  const pending = $derived(
-    game.status === "roundWon" || game.status === "gameWon",
-  );
 
   // What the pad button looks like for the player whose turn it is.
   function keyState(target: Target): KeyState {
@@ -109,40 +104,6 @@
       players: game.players.map(({ id, name }) => ({ id, name })),
     });
   }
-
-  // Open and close the native dialog to match the game status.
-  $effect(() => {
-    if (!dialog) return;
-    if (pending && !dialog.open) dialog.showModal();
-    if (!pending && dialog.open) dialog.close();
-  });
-
-  // Esc on the win dialog counts as Cancel.
-  function onDialogCancel(event: Event) {
-    event.preventDefault();
-    dispatch({ type: "undo" });
-  }
-
-  // The browser's Back button and the Android back gesture ask before leaving a game.
-  $effect(() => {
-    setLeaveGuard({
-      shouldBlock: () => game.status !== "finished",
-      onBlocked: () => {
-        if (leaveDialog && !leaveDialog.open) leaveDialog.showModal();
-      },
-    });
-    return () => setLeaveGuard(null);
-  });
-
-  function leave() {
-    leaveDialog?.close();
-    setLeaveGuard(null);
-    const finished = game.status === "finished";
-    // Replace, so the browser's Back does not return into the game just left.
-    replace("/");
-    // An unfinished game stays saved, so it can be continued from the menu.
-    if (finished) endGame();
-  }
 </script>
 
 {#snippet players()}
@@ -193,79 +154,42 @@
   </div>
 {/snippet}
 
-{#snippet done()}
-  <p class="won">{t("game.wonBanner", { name: winner?.name ?? "" })}</p>
-  <p class="error" role="alert">
-    {session.saveFailed ? t("game.recordFailed") : ""}
-  </p>
-  <div class="actions">
-    <button onclick={leave}>{t("game.toMenu")}</button>
-    <button class="primary" onclick={newGame}>{t("game.newGame")}</button>
-  </div>
-{/snippet}
-
-<GameLayout
+<GameShell
   title={t("mode.mickeyMouse")}
   firstTo={game.firstTo}
+  status={game.status}
+  winnerName={winner?.name ?? ""}
   currentName={active.name}
   currentPoints={active.points}
-  warning={session.saveFailed && game.status !== "finished"
-    ? t("game.saveFailed")
-    : ""}
-  onLeave={() => leaveDialog?.showModal()}
   onUndo={() => dispatch({ type: "undo" })}
   onConfirm={() => dispatch({ type: "confirm" })}
+  onConfirmWin={() => dispatch({ type: "confirmWin" })}
+  onNewGame={newGame}
   {players}
   {pad}
-  done={game.status === "finished" ? done : undefined}
-/>
-
-<dialog bind:this={dialog} oncancel={onDialogCancel}>
-  <p>
-    {t(game.status === "gameWon" ? "dialog.gameWon" : "dialog.roundWon", {
-      name: winner?.name ?? "",
-    })}
-  </p>
-  <div class="actions">
-    <button onclick={() => dispatch({ type: "undo" })}>
+>
+  <dialog bind:this={picker} onclose={() => (pickTarget = null)}>
+    <p>
+      <strong>
+        {pickTarget
+          ? t(
+              pickTarget === "double"
+                ? "cricket.pickDouble"
+                : "cricket.pickTreble",
+            )
+          : ""}
+      </strong>
+    </p>
+    <div class="numbers">
+      {#each NUMBERS as number (number)}
+        <button onclick={() => pick(number)}>{number}</button>
+      {/each}
+    </div>
+    <button class="cancel" onclick={() => picker?.close()}>
       {t("common.cancel")}
     </button>
-    <button class="primary" onclick={() => dispatch({ type: "confirmWin" })}>
-      {t("common.confirm")}
-    </button>
-  </div>
-</dialog>
-
-<dialog bind:this={leaveDialog}>
-  <p><strong>{t("game.leaveTitle")}</strong></p>
-  <p>{t("game.leaveText")}</p>
-  <div class="actions">
-    <button onclick={() => leaveDialog?.close()}>{t("common.cancel")}</button>
-    <button class="primary" onclick={leave}>{t("game.leave")}</button>
-  </div>
-</dialog>
-
-<dialog bind:this={picker} onclose={() => (pickTarget = null)}>
-  <p>
-    <strong>
-      {pickTarget
-        ? t(
-            pickTarget === "double"
-              ? "cricket.pickDouble"
-              : "cricket.pickTreble",
-          )
-        : ""}
-    </strong>
-  </p>
-  <div class="numbers">
-    {#each NUMBERS as number (number)}
-      <button onclick={() => pick(number)}>{number}</button>
-    {/each}
-  </div>
-  <button class="cancel" onclick={() => picker?.close()}>
-    {t("common.cancel")}
-  </button>
-</dialog>
+  </dialog>
+</GameShell>
 
 <style>
   /* Two columns of five rows: 20 19 / 18 17 / 16 15 / Double Treble / Bull across the bottom. */
@@ -329,17 +253,5 @@
 
   .cancel {
     width: 100%;
-  }
-
-  .won {
-    margin: 0;
-    font-size: 1.2rem;
-  }
-
-  .error {
-    min-height: 1.25rem;
-    margin: 0;
-    color: var(--red);
-    font-size: 0.9rem;
   }
 </style>
