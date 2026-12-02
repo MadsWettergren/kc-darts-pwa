@@ -134,7 +134,7 @@
 
   .tabs .selected {
     background: var(--pink);
-    color: #0a0a0a;
+    color: var(--on-color);
     font-weight: 700;
   }
 

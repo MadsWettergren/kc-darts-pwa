@@ -211,18 +211,32 @@
     color: var(--text-secondary);
   }
 
+  /* Portrait: the two lists stack, and the settings sit below them. */
   .panels {
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr 14rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 0.6rem;
   }
 
-  /* On a narrow phone the three columns stack, and the two lists share the height. */
-  @media (max-width: 45rem) {
+  /* A wider portrait screen, such as a tablet held upright: the lists go side by side. */
+  @media (orientation: portrait) and (min-width: 36rem) {
     .panels {
-      grid-template-columns: 1fr;
-      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .panel.settings {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Landscape: three columns whatever the width, so each list gets the full height. */
+  @media (orientation: landscape) {
+    .panels {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(10rem, 13rem);
+      grid-template-rows: minmax(0, 1fr);
     }
   }
 
@@ -284,13 +298,13 @@
 
   .pick {
     background: var(--pink);
-    color: #0a0a0a;
+    color: var(--on-color);
     font-weight: 600;
   }
 
   .remove {
     background: var(--red);
-    color: #0a0a0a;
+    color: var(--on-color);
   }
 
   button:disabled {

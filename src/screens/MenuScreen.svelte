@@ -92,7 +92,7 @@
     place-content: center;
     gap: 0.2rem;
     background: var(--pink);
-    color: #0a0a0a;
+    color: var(--on-color);
     font-size: clamp(1rem, 4.5vw, 1.25rem);
     font-weight: 700;
   }

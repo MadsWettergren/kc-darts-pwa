@@ -1,4 +1,6 @@
 <script lang="ts">
+  import GameLayout from "../components/GameLayout.svelte";
+  import PlayerCard from "../components/PlayerCard.svelte";
   import { reduce, type Action } from "../engines/x01";
   import type { Game } from "../games";
   import { t } from "../i18n/index.svelte";
@@ -13,7 +15,7 @@
   let dialog = $state<HTMLDialogElement>();
   let leaveDialog = $state<HTMLDialogElement>();
 
-  const padValues = [...Array.from({ length: 20 }, (_, i) => i + 1), 25];
+  const numbers = Array.from({ length: 20 }, (_, i) => i + 1);
 
   const active = $derived(game.players[game.activeIndex]);
   const winner = $derived(game.players.find((p) => p.id === game.winnerId));
@@ -80,231 +82,101 @@
   }
 </script>
 
-<main>
-  <header>
-    <button onclick={() => leaveDialog?.showModal()}>{t("game.leave")}</button>
-    <h1>{game.startScore}</h1>
-    <span class="first">{t("game.firstTo", { n: game.firstTo })}</span>
-  </header>
+{#snippet players()}
+  {#each game.players as player, i (player.id)}
+    <PlayerCard
+      name={player.name}
+      points={player.points}
+      wins={player.wins}
+      active={i === game.activeIndex && game.status !== "finished"}
+    />
+  {/each}
+{/snippet}
 
-  <section class="players">
-    {#each game.players as player, i (player.id)}
-      <div class="card" class:active={i === game.activeIndex}>
-        <span class="name">{player.name}</span>
-        <span class="points">{player.points}</span>
-        <span class="wins">{t("game.wins", { n: player.wins })}</span>
-      </div>
+{#snippet pad()}
+  <div class="keys">
+    {#each numbers as value (value)}
+      <button onclick={() => dispatch({ type: "tap", value })}>{value}</button>
     {/each}
-  </section>
+    <button
+      class="bull wide"
+      onclick={() => dispatch({ type: "tap", value: 25 })}
+    >
+      {t("pad.bull")}
+    </button>
+  </div>
+{/snippet}
 
-  {#if game.status === "finished"}
-    <section class="done">
-      <p>{t("game.wonBanner", { name: winner?.name ?? "" })}</p>
-      <p class="hint" role="alert">
-        {session.saveFailed ? t("game.recordFailed") : ""}
-      </p>
-      <div class="actions">
-        <button onclick={leave}>{t("game.toMenu")}</button>
-        <button class="primary" onclick={newGame}>{t("game.newGame")}</button>
-      </div>
-    </section>
-  {:else}
-    <section class="turn">
-      <div class="current">
-        <div class="who">
-          <span class="name">{active.name}</span>
-          <span class="hint" role="status">
-            {bust
-              ? t("game.bust")
-              : session.saveFailed
-                ? t("game.saveFailed")
-                : ""}
-          </span>
-        </div>
-        <span class="points" class:bust>{active.points}</span>
-      </div>
-      <div class="actions">
-        <button onclick={() => dispatch({ type: "undo" })}>
-          {t("common.undo")}
-        </button>
-        <button class="primary" onclick={() => dispatch({ type: "confirm" })}>
-          {t("common.confirm")}
-        </button>
-      </div>
-    </section>
+{#snippet done()}
+  <p class="won">{t("game.wonBanner", { name: winner?.name ?? "" })}</p>
+  <p class="error" role="alert">
+    {session.saveFailed ? t("game.recordFailed") : ""}
+  </p>
+  <div class="actions">
+    <button onclick={leave}>{t("game.toMenu")}</button>
+    <button class="primary" onclick={newGame}>{t("game.newGame")}</button>
+  </div>
+{/snippet}
 
-    <section class="pad">
-      {#each padValues as value (value)}
-        <button
-          class:bull={value === 25}
-          onclick={() => dispatch({ type: "tap", value })}
-        >
-          {value === 25 ? t("pad.bull") : value}
-        </button>
-      {/each}
-    </section>
-  {/if}
+<GameLayout
+  title={String(game.startScore)}
+  firstTo={game.firstTo}
+  currentName={active.name}
+  currentPoints={active.points}
+  hint={bust ? t("game.bust") : ""}
+  warning={session.saveFailed && game.status !== "finished"
+    ? t("game.saveFailed")
+    : ""}
+  {bust}
+  onLeave={() => leaveDialog?.showModal()}
+  onUndo={() => dispatch({ type: "undo" })}
+  onConfirm={() => dispatch({ type: "confirm" })}
+  {players}
+  {pad}
+  done={game.status === "finished" ? done : undefined}
+/>
 
-  <dialog bind:this={dialog} oncancel={onDialogCancel}>
-    <p>
-      {t(game.status === "gameWon" ? "dialog.gameWon" : "dialog.roundWon", {
-        name: winner?.name ?? "",
-      })}
-    </p>
-    <div class="actions">
-      <button onclick={() => dispatch({ type: "undo" })}>
-        {t("common.cancel")}
-      </button>
-      <button class="primary" onclick={() => dispatch({ type: "confirmWin" })}>
-        {t("common.confirm")}
-      </button>
-    </div>
-  </dialog>
+<dialog bind:this={dialog} oncancel={onDialogCancel}>
+  <p>
+    {t(game.status === "gameWon" ? "dialog.gameWon" : "dialog.roundWon", {
+      name: winner?.name ?? "",
+    })}
+  </p>
+  <div class="actions">
+    <button onclick={() => dispatch({ type: "undo" })}>
+      {t("common.cancel")}
+    </button>
+    <button class="primary" onclick={() => dispatch({ type: "confirmWin" })}>
+      {t("common.confirm")}
+    </button>
+  </div>
+</dialog>
 
-  <dialog bind:this={leaveDialog}>
-    <p><strong>{t("game.leaveTitle")}</strong></p>
-    <p>{t("game.leaveText")}</p>
-    <div class="actions">
-      <button onclick={() => leaveDialog?.close()}>{t("common.cancel")}</button>
-      <button class="primary" onclick={leave}>{t("game.leave")}</button>
-    </div>
-  </dialog>
-</main>
+<dialog bind:this={leaveDialog}>
+  <p><strong>{t("game.leaveTitle")}</strong></p>
+  <p>{t("game.leaveText")}</p>
+  <div class="actions">
+    <button onclick={() => leaveDialog?.close()}>{t("common.cancel")}</button>
+    <button class="primary" onclick={leave}>{t("game.leave")}</button>
+  </div>
+</dialog>
 
 <style>
-  main {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 0.75rem;
-    display: grid;
-    gap: 0.6rem;
-    min-height: 100dvh;
-    grid-template-rows: auto auto auto 1fr;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .first {
-    margin-left: auto;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 1.25rem;
-  }
-
-  .players {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-    gap: 0.4rem;
-  }
-
-  .card {
-    display: grid;
-    gap: 0.1rem;
-    padding: 0.5rem 0.65rem;
-    background: var(--card);
-    border: 2px solid var(--border);
-    border-radius: 12px;
-  }
-
-  .card.active {
-    border-color: var(--blue);
-  }
-
-  .card.active .name {
-    color: var(--blue);
-  }
-
-  .name {
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .points {
-    font-size: clamp(1.4rem, 6vw, 2rem);
-    font-weight: 700;
-    color: var(--green);
-  }
-
-  .wins {
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-  }
-
-  .turn {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .current {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .who {
-    display: grid;
-    min-width: 0;
-  }
-
-  .current .name {
-    color: var(--blue);
-    font-size: 1.1rem;
-  }
-
-  .current .points {
-    font-size: clamp(2.25rem, 12vw, 3rem);
-  }
-
-  .hint {
-    min-height: 1.1rem;
-    color: var(--red);
-    font-size: 0.85rem;
-  }
-
-  .points.bust {
-    animation: shake 0.4s;
-  }
-
-  @keyframes shake {
-    25% {
-      transform: translateX(-8px);
-    }
-    75% {
-      transform: translateX(8px);
-    }
-  }
-
-  .pad {
-    display: grid;
+  /* Four rows of five numbers, then Bull across the bottom. */
+  .keys {
     grid-template-columns: repeat(5, 1fr);
-    grid-auto-rows: minmax(2.75rem, 1fr);
-    gap: 0.4rem;
+    grid-template-rows: repeat(5, minmax(2.4rem, 1fr));
   }
 
-  .pad button {
-    padding: 0;
-    font-size: 1.1rem;
+  .won {
+    margin: 0;
+    font-size: 1.2rem;
   }
 
-  .pad .bull {
-    grid-column: 1 / -1;
-    background: var(--pink);
-    color: #0a0a0a;
-    font-weight: 600;
-  }
-
-  .done {
-    text-align: center;
-    display: grid;
-    gap: 0.75rem;
+  .error {
+    min-height: 1.25rem;
+    margin: 0;
+    color: var(--red);
+    font-size: 0.9rem;
   }
 </style>

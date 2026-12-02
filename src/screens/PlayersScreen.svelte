@@ -220,7 +220,7 @@
 
   .add {
     background: var(--pink);
-    color: #0a0a0a;
+    color: var(--on-color);
     font-weight: 600;
   }
 
@@ -230,7 +230,7 @@
 
   .delete {
     background: var(--red);
-    color: #0a0a0a;
+    color: var(--on-color);
   }
 
   .empty {

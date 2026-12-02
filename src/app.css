@@ -12,6 +12,8 @@
   --blue: #4c6ef5;
   --green: #51cf66;
   --red: #ff6b6b;
+    
+  --on-color: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -52,7 +54,7 @@ button {
 
 .primary {
   background: var(--green);
-  color: #0a0a0a;
+  color: var(--on-color);
   font-weight: 600;
 }
 
