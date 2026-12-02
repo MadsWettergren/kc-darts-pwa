@@ -7,6 +7,7 @@
     firstTo,
     currentName,
     currentPoints,
+    pointsLabel = "",
     hint = "",
     warning = "",
     bust = false,
@@ -15,12 +16,14 @@
     onConfirm,
     players,
     pad,
+    strip,
     done,
   }: {
     title: string;
     firstTo: number;
     currentName: string;
     currentPoints: number;
+    pointsLabel?: string; // a small text under the big number, for example "denne tur"
     hint?: string; // replaces the player's name for a moment, for example on a bust
     warning?: string; // a lasting message, for example that saving failed
     bust?: boolean;
@@ -29,11 +32,16 @@
     onConfirm: () => void;
     players: Snippet;
     pad: Snippet;
+    strip?: Snippet; // a game's own strip, for example the round and its target
     done?: Snippet; // when given, it replaces the turn controls and the pad
   } = $props();
 </script>
 
-<main class="game" class:isdone={done !== undefined}>
+<main
+  class="game"
+  class:isdone={done !== undefined}
+  class:hasstrip={strip !== undefined && done === undefined}
+>
   <header class="top">
     <button class="leave" onclick={onLeave}>{t("game.leave")}</button>
     <h1>{title}</h1>
@@ -48,6 +56,10 @@
   {#if done}
     <section class="done">{@render done()}</section>
   {:else}
+    {#if strip}
+      <section class="stripbox">{@render strip()}</section>
+    {/if}
+
     <section class="turn">
       <button class="undo" onclick={onUndo}>
         <span aria-hidden="true">↻</span>
@@ -58,6 +70,7 @@
           {hint || currentName}
         </span>
         <span class="points" class:bust>{currentPoints}</span>
+        {#if pointsLabel}<span class="plabel">{pointsLabel}</span>{/if}
       </div>
       <button class="confirm" onclick={onConfirm}>{t("common.confirm")}</button>
     </section>
@@ -78,6 +91,11 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(5rem, 1fr) auto auto;
     grid-template-areas: "top" "players" "turn" "pad";
+  }
+
+  .game.hasstrip {
+    grid-template-rows: auto minmax(5rem, 1fr) auto auto auto;
+    grid-template-areas: "top" "players" "strip" "turn" "pad";
   }
 
   .game.isdone {
@@ -132,6 +150,10 @@
     gap: 0.35rem;
   }
 
+  .stripbox {
+    grid-area: strip;
+  }
+
   .turn {
     grid-area: turn;
     display: grid;
@@ -168,6 +190,11 @@
     font-weight: 700;
     line-height: 1;
     color: var(--green);
+  }
+
+  .plabel {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
   }
 
   .points.bust {
@@ -256,6 +283,16 @@
         "players ok pad";
     }
 
+    .game.hasstrip {
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        "players top pad"
+        "players strip pad"
+        "players who pad"
+        "players undo pad"
+        "players ok pad";
+    }
+
     .game.isdone {
       grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
       grid-template-rows: auto minmax(0, 1fr);
@@ -299,6 +336,11 @@
 
     .name {
       font-size: 1.1rem;
+    }
+
+    /* A game with a strip never shows a message in place of the name, so no room is kept for it. */
+    .game.hasstrip .name {
+      min-height: 0;
     }
 
     .undo {

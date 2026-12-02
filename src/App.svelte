@@ -9,6 +9,7 @@
   import LeaderboardScreen from "./screens/LeaderboardScreen.svelte";
   import X01Game from "./screens/X01Game.svelte";
   import CricketGame from "./screens/CricketGame.svelte";
+  import BermudaGame from "./screens/BermudaGame.svelte";
 
   const route = $derived(router.route);
   const game = $derived(session.game);
@@ -40,6 +41,7 @@
     <X01Game />
   {:else if game.kind === "cricket"}
     <CricketGame />
+  {:else}
+    <BermudaGame />
   {/if}
-  <!-- The Bermuda screen joins here in the next step. -->
 {/if}

@@ -16,6 +16,7 @@
     winnerName = "",
     currentName,
     currentPoints,
+    pointsLabel = "",
     hint = "",
     bust = false,
     onUndo,
@@ -24,6 +25,7 @@
     onNewGame,
     players,
     pad,
+    strip,
     children,
   }: {
     title: string;
@@ -32,6 +34,7 @@
     winnerName?: string;
     currentName: string;
     currentPoints: number;
+    pointsLabel?: string; // a small text under the big number, for example "denne tur"
     hint?: string;
     bust?: boolean;
     onUndo: () => void;
@@ -40,6 +43,7 @@
     onNewGame: () => void;
     players: Snippet;
     pad: Snippet;
+    strip?: Snippet; // a game's own strip, for example the round and its target
     children?: Snippet; // extra dialogs a game needs, for example the number picker
   } = $props();
 
@@ -99,6 +103,7 @@
   {firstTo}
   {currentName}
   {currentPoints}
+  {pointsLabel}
   {hint}
   {bust}
   warning={session.saveFailed && status !== "finished"
@@ -109,6 +114,7 @@
   {onConfirm}
   {players}
   {pad}
+  {strip}
   done={status === "finished" ? done : undefined}
 />
 

@@ -46,8 +46,8 @@
       <button class="mode" onclick={() => navigate("/select/301")}>
         {t("mode.301")}
       </button>
-      <button class="mode" disabled>
-        {t("mode.bermuda")}<small>{t("common.comingSoon")}</small>
+      <button class="mode" onclick={() => navigate("/select/bermuda")}>
+        {t("mode.bermuda")}
       </button>
     </section>
 

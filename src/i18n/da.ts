@@ -95,6 +95,16 @@ export const da = {
   'cricket.marks': '{label}: {n} af 3',
   'cricket.closed': '{label}: lukket',
   'cricket.dead': '{label}: låst',
+
+    'common.and': 'og',
+
+  'bermuda.round': 'Runde {n} af {total}',
+  'bermuda.pending': 'denne tur',
+  'bermuda.perDart': 'pr. pil',
+  'bermuda.stage.double': 'Double ×2',
+  'bermuda.stage.treble': 'Treble ×3',
+  'bermuda.stage.outer': 'Outer',
+  'bermuda.stage.inner': 'Inner',
 } as const;
 
 export type MessageKey = keyof typeof da;
