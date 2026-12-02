@@ -275,8 +275,11 @@
     }
 
     .top h1 {
-      padding: 0 1rem 0.25rem;
+      max-width: 100%;
+      padding: 0 0.5rem 0.25rem;
       border-bottom: 2px solid var(--pink);
+      text-align: center;
+      text-wrap: balance;
     }
 
     .first {
