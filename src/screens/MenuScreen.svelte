@@ -4,59 +4,64 @@
   import { session } from "../session.svelte";
   import { gameMode, gamePlayers, isUnfinished, modeKey } from "../games";
 
+  const logo = import.meta.env.BASE_URL + "appicon.png";
+
   // An unfinished game can be continued; a finished one has nothing left to continue.
   const saved = $derived(
     session.game && isUnfinished(session.game) ? session.game : null,
   );
-
-  const logo = import.meta.env.BASE_URL + "appicon.png";
 </script>
 
 <main>
-  <img class="logo" src={logo} alt="" />
-  <h1>{t("app.title")}</h1>
+  <div class="brand">
+    <img class="logo" src={logo} alt="" />
+    <h1>{t("app.title")}</h1>
+  </div>
 
-  {#if saved}
-    <button
-      class="continue primary"
-      onclick={() => navigate("/game/" + gameMode(saved))}
-    >
-      {t("menu.continue")}
-      <small>
-        {t("menu.continueDetail", {
-          mode: t(modeKey[gameMode(saved)]),
-          players: gamePlayers(saved)
-            .map((p) => p.name)
-            .join(", "),
-        })}
-      </small>
-    </button>
-  {/if}
+  <div class="buttons">
+    {#if saved}
+      <button
+        class="continue primary"
+        onclick={() => navigate("/game/" + gameMode(saved))}
+      >
+        {t("menu.continue")}
+        <small>
+          {t("menu.continueDetail", {
+            mode: t(modeKey[gameMode(saved)]),
+            players: gamePlayers(saved)
+              .map((p) => p.name)
+              .join(", "),
+          })}
+        </small>
+      </button>
+    {/if}
 
-  <section class="modes">
-    <button class="mode" onclick={() => navigate("/select/501")}>
-      {t("mode.501")}
-    </button>
-    <button class="mode" disabled>
-      {t("mode.mickeyMouse")}<small>{t("common.comingSoon")}</small>
-    </button>
-    <button class="mode" onclick={() => navigate("/select/301")}>
-      {t("mode.301")}
-    </button>
-    <button class="mode" disabled>
-      {t("mode.bermuda")}<small>{t("common.comingSoon")}</small>
-    </button>
-  </section>
+    <section class="modes">
+      <button class="mode" onclick={() => navigate("/select/501")}>
+        {t("mode.501")}
+      </button>
+      <button class="mode" disabled>
+        {t("mode.mickeyMouse")}<small>{t("common.comingSoon")}</small>
+      </button>
+      <button class="mode" onclick={() => navigate("/select/301")}>
+        {t("mode.301")}
+      </button>
+      <button class="mode" disabled>
+        {t("mode.bermuda")}<small>{t("common.comingSoon")}</small>
+      </button>
+    </section>
 
-  <section class="nav">
-    <button onclick={() => navigate("/players")}>{t("menu.players")}</button>
-    <button onclick={() => navigate("/leaderboard")}>
-      {t("menu.leaderboard")}
-    </button>
-  </section>
+    <section class="nav">
+      <button onclick={() => navigate("/players")}>{t("menu.players")}</button>
+      <button onclick={() => navigate("/leaderboard")}>
+        {t("menu.leaderboard")}
+      </button>
+    </section>
+  </div>
 </main>
 
 <style>
+  /* Portrait: one centred column, logo and title above the buttons. */
   main {
     min-height: 100dvh;
     max-width: 28rem;
@@ -64,8 +69,13 @@
     padding: 1rem;
     display: grid;
     align-content: center;
-    justify-items: center;
     gap: 1rem;
+  }
+
+  .brand {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
   }
 
   .logo {
@@ -78,12 +88,21 @@
     color: var(--pink);
   }
 
+  .buttons {
+    display: grid;
+    gap: 0.6rem;
+  }
+
   .modes,
   .nav {
-    width: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.6rem;
+  }
+
+  /* All mode rows get the height of the tallest one, so no button is bigger than another. */
+  .modes {
+    grid-auto-rows: 1fr;
   }
 
   .mode {
@@ -102,12 +121,7 @@
     cursor: default;
   }
 
-  small {
-    font-size: 0.7rem;
-    font-weight: 400;
-  }
   .continue {
-    width: 100%;
     min-height: 4rem;
     display: grid;
     place-content: center;
@@ -120,5 +134,35 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  small {
+    font-size: 0.7rem;
+    font-weight: 400;
+  }
+
+  /* Landscape: the logo and title on the left, every button on the right.
+     Nothing stacks above the buttons, so the height is only what the buttons need. */
+  @media (orientation: landscape) {
+    main {
+      max-width: 60rem;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.75rem 1.5rem;
+    }
+
+    .logo {
+      width: clamp(4rem, 38dvh, 9rem);
+    }
+
+    .mode {
+      min-height: 3.6rem;
+      font-size: clamp(0.95rem, 2.6vw, 1.2rem);
+    }
+
+    .continue {
+      min-height: 3.2rem;
+    }
   }
 </style>
