@@ -5,6 +5,7 @@
   import { replace, setLeaveGuard } from "../router.svelte";
   import { endGame, session } from "../session.svelte";
   import GameLayout from "./GameLayout.svelte";
+  import { playFanfare } from "../sound.svelte";
 
   // Everything every game has in common: the layout, the win dialog, the leave dialog,
   // the Back-button guard and the finished screen. A game screen supplies only its own
@@ -76,6 +77,12 @@
     return () => setLeaveGuard(null);
   });
 
+  // Confirming a game win plays the fanfare.
+  function confirmWin() {
+    if (status === "gameWon") playFanfare();
+    onConfirmWin();
+  }
+
   function leave() {
     leaveDialog?.close();
     setLeaveGuard(null);
@@ -126,7 +133,7 @@
   </p>
   <div class="actions">
     <button onclick={onUndo}>{t("common.cancel")}</button>
-    <button class="primary" onclick={onConfirmWin}>
+    <button class="primary" onclick={confirmWin}>
       {t("common.confirm")}
     </button>
   </div>

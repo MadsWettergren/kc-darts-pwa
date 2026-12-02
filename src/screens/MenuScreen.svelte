@@ -3,6 +3,7 @@
   import { t } from "../i18n/index.svelte";
   import { session } from "../session.svelte";
   import { gameMode, gamePlayers, isUnfinished, modeKey } from "../games";
+  import { setMuted, sound } from "../sound.svelte";
 
   const logo = import.meta.env.BASE_URL + "appicon.png";
 
@@ -13,6 +14,31 @@
 </script>
 
 <main>
+  <button
+    class="mute"
+    aria-label={t("menu.sound")}
+    aria-pressed={!sound.muted}
+    onclick={() => setMuted(!sound.muted)}
+  >
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+      {#if sound.muted}
+        <path d="M22 9l-6 6M16 9l6 6" />
+      {:else}
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+      {/if}
+    </svg>
+  </button>
   <div class="brand">
     <img class="logo" src={logo} alt="" />
     <h1>{t("app.title")}</h1>
@@ -164,5 +190,17 @@
     .continue {
       min-height: 3.2rem;
     }
+  }
+
+  .mute {
+    position: fixed;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    display: grid;
+    place-content: center;
+    border-radius: 50%;
   }
 </style>

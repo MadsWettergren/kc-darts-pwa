@@ -105,6 +105,8 @@ export const da = {
   'bermuda.stage.treble': 'Treble ×3',
   'bermuda.stage.outer': 'Outer',
   'bermuda.stage.inner': 'Inner',
+
+  'menu.sound': 'Lyd',
 } as const;
 
 export type MessageKey = keyof typeof da;
