@@ -16,7 +16,7 @@ describe('parseRoute', () => {
   });
 
   it('finds the select screen and a game for every playable mode', () => {
-    for (const mode of ['501', '301', 'mickeyMouse'] as const) {
+    for (const mode of ['501', '301', 'mickeyMouse', 'bermuda'] as const) {
       expect(parseRoute(`#/select/${mode}`)).toEqual({ name: 'select', mode });
       expect(parseRoute(`#/game/${mode}`)).toEqual({ name: 'game', mode });
     }
@@ -29,7 +29,7 @@ describe('parseRoute', () => {
     '#/game/mickey',
     '#/select',
     '#/select/401',
-    '#/select/bermuda', // not playable yet
+    '#/select/golf',
     '#/nonsense',
     '#/players/extra',
   ])('falls back to the menu for %j', (hash) => {

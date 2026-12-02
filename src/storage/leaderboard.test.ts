@@ -6,6 +6,7 @@ import type { Game } from '../games';
 import { loadCurrentGame, saveCurrentGame } from './currentGame';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
 import { getLeaderboard, rankRows, recordFinishedGame } from './leaderboard';
+import * as bermuda from '../engines/bermuda';
 
 const PLAYERS = [
   { id: 'a', name: 'Anna' },
@@ -46,6 +47,36 @@ function finishedCricketGame(): cricket.CricketState {
     for (let i = 0; i < 3; i++) s = cricket.reduce(s, { type: 'tap', target });
   }
   return cricket.reduce(s, { type: 'confirmWin' });
+}
+
+const bermudaGame = (state: bermuda.BermudaState): Game => ({ kind: 'bermuda', state });
+
+// Anna ends the last stage ahead of Ben, and the game is won and confirmed.
+function finishedBermudaGame(): bermuda.BermudaState {
+  let s = bermuda.createGame({ firstTo: 1, players: PLAYERS });
+  s = {
+    ...s,
+    stageIndex: 14,
+    players: s.players.map((p) => ({ ...p, points: p.id === 'a' ? 100 : 80 })),
+  };
+  s = bermuda.reduce(s, { type: 'confirm' });
+  s = bermuda.reduce(s, { type: 'confirm' });
+  return bermuda.reduce(s, { type: 'confirmWin' });
+}
+
+// Anna and Ben tie on the last stage. Anna already had a round win, so she takes the game.
+function tiedBermudaGame(): bermuda.BermudaState {
+  let s = bermuda.createGame({ firstTo: 2, players: PLAYERS });
+  s = {
+    ...s,
+    stageIndex: 14,
+    players: s.players.map((p) => ({ ...p, points: 100, wins: p.id === 'a' ? 1 : 0 })),
+  };
+  s = bermuda.reduce(s, { type: 'tap' });
+  s = bermuda.reduce(s, { type: 'confirm' });
+  s = bermuda.reduce(s, { type: 'tap' });
+  s = bermuda.reduce(s, { type: 'confirm' });
+  return bermuda.reduce(s, { type: 'confirmWin' });
 }
 
 const row = (
@@ -103,6 +134,27 @@ describe('recordFinishedGame', () => {
     expect((await getLeaderboard('mickeyMouse')).map((r) => r.playerName)).toEqual(['Anna']);
     expect(await getLeaderboard('501')).toEqual([]);
     expect(await getLeaderboard('301')).toEqual([]);
+  });
+
+    it('records a Bermuda game under its own mode', async () => {
+    const game = finishedBermudaGame();
+    expect(game.status).toBe('finished');
+    await recordFinishedGame(bermudaGame(game));
+
+    expect(await db.leaderboard.get('bermuda:a')).toMatchObject({ wins: 1, legs: 1 });
+    expect(await db.leaderboard.get('bermuda:b')).toMatchObject({ wins: 0, legs: 0 });
+    expect((await getLeaderboard('bermuda')).map((r) => r.playerName)).toEqual(['Anna']);
+    expect(await getLeaderboard('mickeyMouse')).toEqual([]);
+  });
+
+  it('gives a Bermuda game win to the player with the most round wins when a tie decided it', async () => {
+    const game = tiedBermudaGame();
+    expect(game.status).toBe('finished');
+    await recordFinishedGame(bermudaGame(game));
+
+    // Both won the last round, but only Anna won the game. Rounds: Anna 2, Ben 1.
+    expect(await db.leaderboard.get('bermuda:a')).toMatchObject({ wins: 1, legs: 2 });
+    expect(await db.leaderboard.get('bermuda:b')).toMatchObject({ wins: 0, legs: 1 });
   });
 
   it('follows a renamed player', async () => {

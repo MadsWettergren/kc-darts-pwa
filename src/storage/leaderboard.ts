@@ -1,4 +1,4 @@
-import { gameMode, gamePlayers, gameStatus, type Game } from '../games';
+import { gameMode, gamePlayers, gameStatus, gameWinnerId, type Game } from '../games';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
 
 export const LEADERBOARD_MODES: LeaderboardMode[] = ['501', '301', 'mickeyMouse', 'bermuda'];
@@ -36,7 +36,7 @@ export async function recordFinishedGame(game: Game): Promise<void> {
   if (gameStatus(game) !== 'finished') throw new Error('Only a finished game can be recorded');
 
   const mode = gameMode(game);
-  const winnerId = game.state.winnerId;
+  const winnerId = gameWinnerId(game);
 
   await db.transaction('rw', db.leaderboard, db.currentGame, async () => {
     for (const player of gamePlayers(game)) {

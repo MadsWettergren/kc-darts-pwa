@@ -1,10 +1,12 @@
+import { STAGES, type BermudaState } from '../engines/bermuda';
 import { TARGETS, type CricketState } from '../engines/cricket';
 import type { X01State } from '../engines/x01';
 import { gameStatus, type Game } from '../games';
 import { db } from './db';
 
 // Bump this when the shape of a saved game changes in a way old saves cannot survive.
-// An old save is then discarded instead of crashing the app.
+// An old save is then discarded instead of crashing the app. Adding a new kind of game
+// does not change the old shapes, so it does not need a bump.
 // 1: a bare X01 state.  2: a tagged game, { kind, state }.
 export const SAVE_VERSION = 2;
 
@@ -37,15 +39,19 @@ function commonShapeIsRight(state: Loose, playerIsRight: (player: Loose) => bool
     isIndex(state.startIndex, players.length) &&
     typeof state.status === 'string' &&
     STATUSES.includes(state.status) &&
-    (state.winnerId === null || typeof state.winnerId === 'string') &&
     Array.isArray(state.log)
   );
 }
+
+// X01 and Mickey Mouse name one winner, or nobody yet.
+const hasOneWinnerOrNone = (state: Loose) =>
+  state.winnerId === null || typeof state.winnerId === 'string';
 
 function x01LooksRight(state: unknown): state is X01State {
   return (
     isObject(state) &&
     (state.startScore === 301 || state.startScore === 501) &&
+    hasOneWinnerOrNone(state) &&
     commonShapeIsRight(state, (p) => isInt(p.points))
   );
 }
@@ -53,6 +59,7 @@ function x01LooksRight(state: unknown): state is X01State {
 function cricketLooksRight(state: unknown): state is CricketState {
   return (
     isObject(state) &&
+    hasOneWinnerOrNone(state) &&
     commonShapeIsRight(state, (p) => {
       const marks = p.marks;
       return (
@@ -67,10 +74,24 @@ function cricketLooksRight(state: unknown): state is CricketState {
   );
 }
 
+// Bermuda can have several winners of a round (a tie), so it keeps a list.
+function bermudaLooksRight(state: unknown): state is BermudaState {
+  return (
+    isObject(state) &&
+    isIndex(state.stageIndex, STAGES.length) &&
+    isInt(state.pending) &&
+    (state.pending as number) >= 0 &&
+    Array.isArray(state.winnerIds) &&
+    state.winnerIds.every((id) => typeof id === 'string') &&
+    commonShapeIsRight(state, (p) => isInt(p.points))
+  );
+}
+
 function gameLooksRight(value: unknown): value is Game {
   if (!isObject(value)) return false;
   if (value.kind === 'x01') return x01LooksRight(value.state);
   if (value.kind === 'cricket') return cricketLooksRight(value.state);
+  if (value.kind === 'bermuda') return bermudaLooksRight(value.state);
   return false;
 }
 

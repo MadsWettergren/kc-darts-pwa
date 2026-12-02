@@ -3,6 +3,7 @@ import { createGame as createX01, type GameSetup as X01Setup } from './engines/x
 import { gameStatus, type Game } from './games';
 import { clearCurrentGame, loadCurrentGame, saveCurrentGame } from './storage/currentGame';
 import { recordFinishedGame } from './storage/leaderboard';
+import { createGame as createBermuda, type BermudaSetup } from './engines/bermuda';
 
 // The engines only ever return new objects, so the game is not made deeply reactive.
 let game = $state.raw<Game | null>(null);
@@ -60,6 +61,10 @@ export function startX01(setup: X01Setup) {
 
 export function startCricket(setup: CricketSetup) {
   setGame({ kind: 'cricket', state: createCricket(setup) });
+}
+
+export function startBermuda(setup: BermudaSetup) {
+  setGame({ kind: 'bermuda', state: createBermuda(setup) });
 }
 
 export function endGame() {

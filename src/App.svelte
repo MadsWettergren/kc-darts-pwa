@@ -38,7 +38,8 @@
 {:else if route.name === "game" && game}
   {#if game.kind === "x01"}
     <X01Game />
-  {:else}
+  {:else if game.kind === "cricket"}
     <CricketGame />
   {/if}
+  <!-- The Bermuda screen joins here in the next step. -->
 {/if}

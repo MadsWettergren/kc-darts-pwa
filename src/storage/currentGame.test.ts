@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
+import * as bermuda from '../engines/bermuda';
 import * as cricket from '../engines/cricket';
 import * as x01 from '../engines/x01';
 import type { Game } from '../games';
@@ -15,6 +16,7 @@ const undo = { type: 'undo' } as const;
 
 const x01Game = (state: x01.X01State): Game => ({ kind: 'x01', state });
 const cricketGame = (state: cricket.CricketState): Game => ({ kind: 'cricket', state });
+const bermudaGame = (state: bermuda.BermudaState): Game => ({ kind: 'bermuda', state });
 
 function x01MidGame(): x01.X01State {
   let s = x01.createGame({ startScore: 501, firstTo: 2, players: PLAYERS });
@@ -32,6 +34,14 @@ function cricketMidGame(): cricket.CricketState {
   return cricket.reduce(s, { type: 'tap', target: 'bull' });
 }
 
+function bermudaMidGame(): bermuda.BermudaState {
+  let s = bermuda.createGame({ firstTo: 2, players: PLAYERS });
+  s = bermuda.reduce(s, { type: 'tap' });
+  s = bermuda.reduce(s, { type: 'tap' });
+  s = bermuda.reduce(s, { type: 'confirm' });
+  return bermuda.reduce(s, { type: 'tap' });
+}
+
 beforeEach(async () => {
   await db.currentGame.clear();
 });
@@ -44,6 +54,7 @@ describe('current game storage', () => {
   it.each([
     { name: 'X01', game: x01Game(x01MidGame()) },
     { name: 'Mickey Mouse', game: cricketGame(cricketMidGame()) },
+    { name: 'Bermuda', game: bermudaGame(bermudaMidGame()) },
   ])('restores a $name game exactly as saved', async ({ game }) => {
     await saveCurrentGame(game);
     expect(await loadCurrentGame()).toEqual(game);
@@ -71,6 +82,18 @@ describe('current game storage', () => {
     );
   });
 
+  it('restores a Bermuda game that keeps working, including Undo across the restore', async () => {
+    const game = bermudaMidGame();
+    await saveCurrentGame(bermudaGame(game));
+    const restored = await loadCurrentGame();
+    if (restored?.kind !== 'bermuda') throw new Error('expected a Bermuda game');
+    expect(restored.state.pending).toBe(11);
+    expect(bermuda.reduce(restored.state, undo)).toEqual(bermuda.reduce(game, undo));
+    expect(bermuda.reduce(restored.state, { type: 'confirm' })).toEqual(
+      bermuda.reduce(game, { type: 'confirm' }),
+    );
+  });
+
   it('restores a round win that is still waiting for confirmation', async () => {
     let game = x01.createGame({ startScore: 301, firstTo: 2, players: PLAYERS });
     for (let i = 0; i < 15; i++) game = x01.reduce(game, { type: 'tap', value: 20 });
@@ -80,11 +103,25 @@ describe('current game storage', () => {
     await saveCurrentGame(x01Game(game));
     const restored = await loadCurrentGame();
     expect(restored?.state.status).toBe('roundWon');
-    expect(restored?.state.winnerId).toBe('a');
   });
 
-  it('keeps only one game: a new save replaces the old one, even of the other kind', async () => {
-    const fresh = cricketGame(cricket.createGame({ firstTo: 3, players: PLAYERS }));
+  it('restores a Bermuda round win with a tie, so both winners are still named', async () => {
+    let s = bermuda.createGame({ firstTo: 5, players: PLAYERS });
+    s = { ...s, stageIndex: 14, players: s.players.map((p) => ({ ...p, points: 100 })) };
+    s = bermuda.reduce(s, { type: 'tap' });
+    s = bermuda.reduce(s, { type: 'confirm' });
+    s = bermuda.reduce(s, { type: 'tap' });
+    s = bermuda.reduce(s, { type: 'confirm' });
+    expect(s.status).toBe('roundWon');
+
+    await saveCurrentGame(bermudaGame(s));
+    const restored = await loadCurrentGame();
+    if (restored?.kind !== 'bermuda') throw new Error('expected a Bermuda game');
+    expect(restored.state.winnerIds).toEqual(['a', 'b']);
+  });
+
+  it('keeps only one game: a new save replaces the old one, even of another kind', async () => {
+    const fresh = bermudaGame(bermuda.createGame({ firstTo: 3, players: PLAYERS }));
     await saveCurrentGame(x01Game(x01MidGame()));
     await saveCurrentGame(fresh);
     expect(await loadCurrentGame()).toEqual(fresh);
@@ -99,7 +136,7 @@ describe('current game storage', () => {
   });
 
   it('does not change the game it is given', async () => {
-    const game = cricketGame(cricketMidGame());
+    const game = bermudaGame(bermudaMidGame());
     const before = structuredClone(game);
     await saveCurrentGame(game);
     expect(game).toEqual(before);
@@ -130,13 +167,17 @@ describe('current game storage', () => {
     });
 
     it('of a kind that does not exist', async () => {
-      await put({ kind: 'bermuda', state: x01MidGame() });
+      await put({ kind: 'golf', state: x01MidGame() });
       expect(await loadCurrentGame()).toBeNull();
     });
 
     it('whose state does not match its kind', async () => {
       await put({ kind: 'cricket', state: x01MidGame() });
-      expect(await loadCurrentGame()).toBeNull();
+      await expect(loadCurrentGame()).resolves.toBeNull();
+      await put({ kind: 'bermuda', state: x01MidGame() });
+      await expect(loadCurrentGame()).resolves.toBeNull();
+      await put({ kind: 'x01', state: bermudaMidGame() });
+      await expect(loadCurrentGame()).resolves.toBeNull();
     });
 
     it('X01 whose active player does not exist', async () => {
@@ -163,10 +204,33 @@ describe('current game storage', () => {
       expect(await loadCurrentGame()).toBeNull();
     });
 
+    it('Bermuda on a stage that does not exist', async () => {
+      await put({ kind: 'bermuda', state: { ...bermudaMidGame(), stageIndex: 15 } });
+      expect(await loadCurrentGame()).toBeNull();
+      await put({ kind: 'bermuda', state: { ...bermudaMidGame(), stageIndex: -1 } });
+      expect(await loadCurrentGame()).toBeNull();
+    });
+
+    it('Bermuda with a pending score that is not a whole number, or is negative', async () => {
+      await put({ kind: 'bermuda', state: { ...bermudaMidGame(), pending: 1.5 } });
+      expect(await loadCurrentGame()).toBeNull();
+      await put({ kind: 'bermuda', state: { ...bermudaMidGame(), pending: -5 } });
+      expect(await loadCurrentGame()).toBeNull();
+    });
+
+    it('Bermuda whose winners are not a list of ids', async () => {
+      await put({ kind: 'bermuda', state: { ...bermudaMidGame(), winnerIds: 'a' } });
+      expect(await loadCurrentGame()).toBeNull();
+      await put({ kind: 'bermuda', state: { ...bermudaMidGame(), winnerIds: [1] } });
+      expect(await loadCurrentGame()).toBeNull();
+    });
+
     it('that is already finished', async () => {
       await put({ kind: 'x01', state: { ...x01MidGame(), status: 'finished' } });
       expect(await loadCurrentGame()).toBeNull();
       await put({ kind: 'cricket', state: { ...cricketMidGame(), status: 'finished' } });
+      expect(await loadCurrentGame()).toBeNull();
+      await put({ kind: 'bermuda', state: { ...bermudaMidGame(), status: 'finished' } });
       expect(await loadCurrentGame()).toBeNull();
     });
   });

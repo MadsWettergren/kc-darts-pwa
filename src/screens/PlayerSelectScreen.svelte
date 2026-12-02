@@ -12,7 +12,12 @@
   import { t } from "../i18n/index.svelte";
   import { navigate } from "../router.svelte";
   import { isUnfinished, modeKey } from "../games";
-  import { session, startCricket, startX01 } from "../session.svelte";
+  import {
+    session,
+    startBermuda,
+    startCricket,
+    startX01,
+  } from "../session.svelte";
 
   let { mode }: { mode: Mode } = $props();
 
@@ -64,6 +69,7 @@
     replaceDialog?.close();
     const players = selected.map(({ id, name }) => ({ id, name }));
     if (mode === "mickeyMouse") startCricket({ firstTo, players });
+    else if (mode === "bermuda") startBermuda({ firstTo, players });
     else startX01({ startScore: mode === "301" ? 301 : 501, firstTo, players });
     navigate("/game/" + mode);
   }
