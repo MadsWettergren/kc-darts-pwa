@@ -96,7 +96,7 @@ export const da = {
   'cricket.closed': '{label}: lukket',
   'cricket.dead': '{label}: låst',
 
-    'common.and': 'og',
+  'common.and': 'og',
 
   'bermuda.round': 'Runde {n} af {total}',
   'bermuda.pending': 'denne tur',
@@ -107,6 +107,12 @@ export const da = {
   'bermuda.stage.inner': 'Inner',
 
   'menu.sound': 'Lyd',
+
+  'pwa.update': 'Der er en ny version.',
+  'pwa.updateNow': 'Opdater',
+  'pwa.later': 'Senere',
+  'pwa.offlineReady': 'Klar til brug uden internet.',
+  'pwa.ok': 'OK',
 } as const;
 
 export type MessageKey = keyof typeof da;

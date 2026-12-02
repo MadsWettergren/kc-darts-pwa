@@ -12,6 +12,8 @@
   import BermudaGame from "./screens/BermudaGame.svelte";
   import { initSound } from "./sound.svelte";
   import { trackKeyboard } from "./viewport";
+  import UpdateBanner from "./components/UpdateBanner.svelte";
+  import { initPwa } from "./pwa.svelte";
 
   const route = $derived(router.route);
   const game = $derived(session.game);
@@ -20,6 +22,7 @@
     restoreSession();
     initSound();
     trackKeyboard();
+    initPwa();
   });
 
   // A refresh or a bookmark on #/game goes back to the saved game, if there is one.
@@ -48,4 +51,9 @@
   {:else}
     <BermudaGame />
   {/if}
+{/if}
+
+<!-- Never during a game, so an update cannot get in the way of the pad. -->
+{#if route.name !== "game"}
+  <UpdateBanner />
 {/if}
