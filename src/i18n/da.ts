@@ -86,6 +86,15 @@ export const da = {
   'leaderboard.empty.title': '🎯 Ingen sejre endnu',
   'leaderboard.empty.text': 'Spil et spil for at komme på ranglisten!',
   'leaderboard.error': 'Kunne ikke hente ranglisten. Prøv igen.',
+
+  'pad.double': 'Double',
+  'pad.treble': 'Treble',
+
+  'cricket.pickDouble': 'Double: vælg tal',
+  'cricket.pickTreble': 'Treble: vælg tal',
+  'cricket.marks': '{label}: {n} af 3',
+  'cricket.closed': '{label}: lukket',
+  'cricket.dead': '{label}: låst',
 } as const;
 
 export type MessageKey = keyof typeof da;

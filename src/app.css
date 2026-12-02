@@ -14,6 +14,20 @@
   --red: #ff6b6b;
     
   --on-color: #ffffff;
+
+    /* Mickey Mouse pad states: one mark, two marks, closed by you, dead for everyone. */
+  --mark1-bg: #fff0c2;
+  --mark1-border: #e8c45a;
+  --mark1-text: #7a5a00;
+  --mark2-bg: #ffdf80;
+  --mark2-border: #d9a91a;
+  --mark2-text: #6a4a00;
+  --closed-bg: #d3f5da;
+  --closed-border: #6cc47f;
+  --closed-text: #1b6b2c;
+  --dead-bg: #e6dcdc;
+  --dead-border: #cdbcbc;
+  --dead-text: #9a8a8a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -24,6 +38,19 @@
     --text-secondary: #888888;
     --button: #2a2a2a;
     --border: #2a2a2a;
+
+        --mark1-bg: #4a3d14;
+    --mark1-border: #7a6420;
+    --mark1-text: #ffd866;
+    --mark2-bg: #6b5517;
+    --mark2-border: #a58621;
+    --mark2-text: #ffe08a;
+    --closed-bg: #1f4a2b;
+    --closed-border: #3d8a54;
+    --closed-text: #7be495;
+    --dead-bg: #3a3031;
+    --dead-border: #4d4142;
+    --dead-text: #8a7a7a;
   }
 }
 

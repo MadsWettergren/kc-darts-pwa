@@ -40,8 +40,8 @@
       <button class="mode" onclick={() => navigate("/select/501")}>
         {t("mode.501")}
       </button>
-      <button class="mode" disabled>
-        {t("mode.mickeyMouse")}<small>{t("common.comingSoon")}</small>
+      <button class="mode" onclick={() => navigate("/select/mickeyMouse")}>
+        {t("mode.mickeyMouse")}
       </button>
       <button class="mode" onclick={() => navigate("/select/301")}>
         {t("mode.301")}

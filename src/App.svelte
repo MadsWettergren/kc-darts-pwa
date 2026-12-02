@@ -8,6 +8,7 @@
   import PlayerSelectScreen from "./screens/PlayerSelectScreen.svelte";
   import LeaderboardScreen from "./screens/LeaderboardScreen.svelte";
   import X01Game from "./screens/X01Game.svelte";
+  import CricketGame from "./screens/CricketGame.svelte";
 
   const route = $derived(router.route);
   const game = $derived(session.game);
@@ -37,6 +38,7 @@
 {:else if route.name === "game" && game}
   {#if game.kind === "x01"}
     <X01Game />
+  {:else}
+    <CricketGame />
   {/if}
-  <!-- The Mickey Mouse screen joins here in the next step. -->
 {/if}
