@@ -1,4 +1,5 @@
 import { db, type PlayerRecord } from './db';
+import { newId } from '../ids';
 
 export const MAX_NAME_LENGTH = 20;
 
@@ -41,7 +42,7 @@ export async function addPlayer(rawName: string): Promise<PlayerRecord> {
     const all = await db.players.toArray();
     if (all.some((p) => sameName(p.name, name))) throw new PlayerError('duplicate');
 
-    const player: PlayerRecord = { id: crypto.randomUUID(), name, createdAt: Date.now() };
+    const player: PlayerRecord = { id: newId(), name, createdAt: Date.now() };
     await db.players.add(player);
     return player;
   });
