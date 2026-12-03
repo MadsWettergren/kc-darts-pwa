@@ -33,6 +33,17 @@ async function fillEverything() {
     wins: 3,
     legs: 7,
   });
+  await db.games.put({
+    id: 'g1',
+    mode: '501',
+    finishedAt: 1000,
+    firstTo: 2,
+    winnerId: anna.id,
+    players: [
+      { id: anna.id, name: 'Anna', wins: 2 },
+      { id: ben.id, name: 'Ben', wins: 0 },
+    ],
+  });
   await saveCurrentGame({
     kind: 'x01',
     state: createGame({

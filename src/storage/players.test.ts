@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { db } from './db';
+import { db, type GameRecord } from './db';
 import {
   MAX_NAME_LENGTH,
   addPlayer,
@@ -13,6 +13,7 @@ import {
 beforeEach(async () => {
   await db.players.clear();
   await db.leaderboard.clear();
+  await db.games.clear();
 });
 
 const names = async () => (await listPlayers()).map((p) => p.name);
@@ -147,5 +148,47 @@ describe('players and the leaderboard', () => {
     await db.leaderboard.put(rowFor(anna.id));
     await deletePlayer(anna.id);
     expect(await db.leaderboard.get(`501:${anna.id}`)).toMatchObject({ playerName: 'Anna', wins: 2 });
+  });
+});
+
+describe('players and the finished games', () => {
+  const gameWith = (annaId: string): GameRecord => ({
+    id: 'g1',
+    mode: '501',
+    finishedAt: 1000,
+    firstTo: 2,
+    winnerId: annaId,
+    players: [
+      { id: annaId, name: 'Anna', wins: 2, stats: { turns: 3, darts: 9, points: 501, bestTurn: 180 } },
+      { id: 'b', name: 'Ben', wins: 0, stats: { turns: 3, darts: 9, points: 200, bestTurn: 60 } },
+    ],
+  });
+
+  it('renaming a player renames them in the finished games, and only them', async () => {
+    const anna = await addPlayer('Anna');
+    await db.games.put(gameWith(anna.id));
+    await renamePlayer(anna.id, 'Annika');
+
+    const record = await db.games.get('g1');
+    expect(record?.players.map((p) => p.name)).toEqual(['Annika', 'Ben']);
+    expect(record?.players.map((p) => p.id)).toEqual([anna.id, 'b']);
+  });
+
+  it('deleting a player keeps the finished games, with their name', async () => {
+    const anna = await addPlayer('Anna');
+    await db.games.put(gameWith(anna.id));
+    await deletePlayer(anna.id);
+
+    const record = await db.games.get('g1');
+    expect(record?.players.map((p) => p.name)).toEqual(['Anna', 'Ben']);
+  });
+
+  it('a rename that fails changes no finished game', async () => {
+    const anna = await addPlayer('Anna');
+    await addPlayer('Ben');
+    await db.games.put(gameWith(anna.id));
+
+    await expect(renamePlayer(anna.id, 'ben')).rejects.toMatchObject({ code: 'duplicate' });
+    expect((await db.games.get('g1'))?.players[0].name).toBe('Anna');
   });
 });

@@ -50,7 +50,7 @@ export async function addPlayer(rawName: string): Promise<PlayerRecord> {
 
 export async function renamePlayer(id: string, rawName: string): Promise<PlayerRecord> {
   const name = cleanName(rawName);
-  return db.transaction('rw', db.players, db.leaderboard, async () => {
+  return db.transaction('rw', db.players, db.leaderboard, db.games, async () => {
     const player = await db.players.get(id);
     if (!player) throw new PlayerError('notFound');
 
@@ -61,8 +61,11 @@ export async function renamePlayer(id: string, rawName: string): Promise<PlayerR
 
     const renamed = { ...player, name };
     await db.players.put(renamed);
-    // The leaderboard keeps a copy of the name, so it follows the rename.
+    // The leaderboard and the finished games keep a copy of the name, so they follow the rename.
     await db.leaderboard.where('playerId').equals(id).modify({ playerName: name });
+    await db.games.toCollection().modify((record) => {
+      for (const p of record.players) if (p.id === id) p.name = name;
+    });
     return renamed;
   });
 }

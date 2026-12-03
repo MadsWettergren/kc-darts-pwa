@@ -7,6 +7,7 @@ import { loadCurrentGame, saveCurrentGame } from './currentGame';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
 import { getLeaderboard, rankRows, recordFinishedGame } from './leaderboard';
 import * as bermuda from '../engines/bermuda';
+import { buildGameRecord } from './gameRecord';
 
 const PLAYERS = [
   { id: 'a', name: 'Anna' },
@@ -90,6 +91,7 @@ const row = (
 beforeEach(async () => {
   await db.leaderboard.clear();
   await db.currentGame.clear();
+  await db.games.clear();
 });
 
 describe('recordFinishedGame', () => {
@@ -222,5 +224,89 @@ describe('rankRows', () => {
     const before = structuredClone(rows);
     rankRows(rows);
     expect(rows).toEqual(before);
+  });
+});
+
+describe('the record of a finished game', () => {
+  it('is written together with the leaderboard', async () => {
+    const before = Date.now();
+    const game = playGame(301, 2, ['b', 'a', 'a']);
+    await recordFinishedGame(x01Game(game));
+
+    const records = await db.games.toArray();
+    expect(records).toHaveLength(1);
+    const record = records[0];
+    expect(record).toMatchObject({ mode: '301', firstTo: 2, winnerId: 'a' });
+    expect(record.finishedAt).toBeGreaterThanOrEqual(before);
+    expect(record.finishedAt).toBeLessThanOrEqual(Date.now());
+    expect(record.players.map((p) => [p.id, p.name, p.wins])).toEqual([
+      ['a', 'Anna', 2],
+      ['b', 'Ben', 1],
+    ]);
+  });
+
+  it('holds the darts, points and turns of an X01 game', async () => {
+    const game = playGame(301, 2, ['b', 'a', 'a']);
+    await recordFinishedGame(x01Game(game));
+
+    const record = (await db.games.toArray())[0];
+    expect(record.players.map((p) => p.stats)).toEqual(game.players.map((p) => p.stats));
+    expect(record.players.every((p) => (p.stats?.darts ?? 0) > 0)).toBe(true);
+  });
+
+  it('has no statistics for Mickey Mouse and Bermuda', async () => {
+    await recordFinishedGame(cricketGame(finishedCricketGame()));
+    await recordFinishedGame(bermudaGame(finishedBermudaGame()));
+
+    const mickey = await db.games.where('mode').equals('mickeyMouse').first();
+    const bermudaRecord = await db.games.where('mode').equals('bermuda').first();
+    expect(mickey?.winnerId).toBe('a');
+    expect(mickey?.players.every((p) => p.stats === undefined)).toBe(true);
+    expect(bermudaRecord?.players.every((p) => p.stats === undefined)).toBe(true);
+  });
+
+  it('names the winner of the game by round wins when a Bermuda tie decided the last round', async () => {
+    await recordFinishedGame(bermudaGame(tiedBermudaGame()));
+    const record = await db.games.where('mode').equals('bermuda').first();
+    expect(record?.winnerId).toBe('a');
+    expect(record?.players.map((p) => p.wins)).toEqual([2, 1]);
+  });
+
+  it('adds one record for every game, each with its own id', async () => {
+    await recordFinishedGame(x01Game(playGame(301, 1, ['a'])));
+    await recordFinishedGame(x01Game(playGame(301, 1, ['a'])));
+    const records = await db.games.toArray();
+    expect(records).toHaveLength(2);
+    expect(records[0].id).not.toBe(records[1].id);
+  });
+
+  it('is not written for a game that is not finished, and nothing else is either', async () => {
+    const unfinished = createGame({ startScore: 301, firstTo: 2, players: PLAYERS });
+    await expect(recordFinishedGame(x01Game(unfinished))).rejects.toThrow();
+    expect(await db.games.count()).toBe(0);
+    expect(await db.leaderboard.count()).toBe(0);
+  });
+});
+
+describe('buildGameRecord', () => {
+  it('refuses a game that is not finished', () => {
+    const unfinished = createGame({ startScore: 301, firstTo: 2, players: PLAYERS });
+    expect(() => buildGameRecord(x01Game(unfinished), 'g', 1)).toThrow();
+  });
+
+  it('takes the id and the finish time it is given', () => {
+    const record = buildGameRecord(x01Game(playGame(501, 1, ['b'])), 'my-id', 1234);
+    expect(record).toMatchObject({ id: 'my-id', finishedAt: 1234, mode: '501', winnerId: 'b' });
+  });
+
+  it('does not share data with the game it came from', () => {
+    const game = playGame(301, 1, ['a']);
+    const record = buildGameRecord(x01Game(game), 'g', 1);
+    const darts = game.players[0].stats.darts;
+
+    record.players[0].stats!.darts = 999;
+    record.players[0].name = 'Changed';
+    expect(game.players[0].stats.darts).toBe(darts);
+    expect(game.players[0].name).toBe('Anna');
   });
 });

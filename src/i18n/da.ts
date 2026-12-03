@@ -172,6 +172,9 @@ export const da = {
   'settings.wipeConfirm': 'Slet alt',
   'settings.wiped': 'Alle data er slettet.',
   'settings.wipeFailed': 'Kunne ikke slette. Der er ikke ændret noget.',
+
+  'count.game.one': '1 spil i historikken',
+  'count.game.other': '{n} spil i historikken',
 } as const;
 
 export type MessageKey = keyof typeof da;

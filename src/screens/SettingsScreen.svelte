@@ -25,7 +25,7 @@
   } from "../storage/persist";
   import { isWipeConfirmed, wipeAllData } from "../storage/wipe";
 
-  type Counts = { players: number; gameWins: number };
+  type Counts = { players: number; gameWins: number; games: number };
   // What the confirmation dialog shows: the file, and what is on the device now.
   type Pending = {
     backup: BackupFile;
@@ -72,7 +72,11 @@
       c.gameWins === 1
         ? t("count.win.one")
         : t("count.win.other", { n: c.gameWins });
-    return `${players}, ${wins}`;
+    const games =
+      c.games === 1
+        ? t("count.game.one")
+        : t("count.game.other", { n: c.games });
+    return `${players}, ${wins}, ${games}`;
   }
 
   const dateOf = (when: number | string) =>
