@@ -41,6 +41,7 @@ KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and 
 - **Works offline and installs like an app,** with a small banner when a new version is ready.
 - **Phone details:** player names start with a capital letter, and dialogs move up above the on-screen keyboard.
 - **Backup and restore:** save your players and leaderboards to a file, and restore them later. A restore replaces everything on the device and never merges, and the app says so clearly before it does anything.
+- **Wipe all data:** a setting that deletes every player, leaderboard and game on the device. It asks for the word SLET to be typed, and offers to save a backup first.
 
 ## Install it on your phone
 
@@ -127,6 +128,7 @@ Everything is stored in the browser on the device you use, and nothing is sent a
 - Clearing the site's data, or a browser that cleans up storage, deletes everything. Installing the app to the home screen makes this less likely. Safari in particular can remove the data of sites that have not been used for a while.
 - The app asks the browser to protect its data against automatic cleanup, once when it is first opened and once more after your first finished game if the browser said no. The _Indstillinger_ screen shows whether it is protected.
 - Use _Indstillinger_ to save a backup file (and share it from your phone). A restore **replaces** everything on the device with the file's contents. The game in progress is not part of a backup.
+- _Indstillinger_ also has _Slet alle data_, which deletes everything on the device for good. Your sound setting is kept.
 
 ## Getting started (development)
 

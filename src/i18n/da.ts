@@ -160,6 +160,18 @@ export const da = {
     'Browseren kan slette dine data, hvis telefonen mangler plads. Tag en sikkerhedskopi.',
   'settings.protect': 'Beskyt lagring',
   'settings.protectFailed': 'Browseren ville ikke beskytte lagringen.',
+
+  'settings.wipe': 'Slet alle data',
+  'settings.wipeText':
+    'Sletter alle spillere, ranglister og spil på denne enhed. Det kan ikke fortrydes. Tag en sikkerhedskopi først, hvis du vil kunne få dem tilbage.',
+  'settings.wipeTitle': 'Slet alle data?',
+  'settings.wipeWarning': 'Alt på denne enhed bliver slettet for altid.',
+  'settings.wipeType': 'Skriv {word} for at bekræfte',
+  'settings.wipeWord': 'SLET',
+  'settings.wipeBackupFirst': 'Gem sikkerhedskopi først',
+  'settings.wipeConfirm': 'Slet alt',
+  'settings.wiped': 'Alle data er slettet.',
+  'settings.wipeFailed': 'Kunne ikke slette. Der er ikke ændret noget.',
 } as const;
 
 export type MessageKey = keyof typeof da;

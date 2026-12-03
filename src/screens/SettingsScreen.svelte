@@ -23,6 +23,7 @@
     isStoragePersistent,
     requestPersistentStorage,
   } from "../storage/persist";
+  import { isWipeConfirmed, wipeAllData } from "../storage/wipe";
 
   type Counts = { players: number; gameWins: number };
   // What the confirmation dialog shows: the file, and what is on the device now.
@@ -51,6 +52,10 @@
 
   let fileInput = $state<HTMLInputElement>();
   let confirmDialog = $state<HTMLDialogElement>();
+
+  let wipeDialog = $state<HTMLDialogElement>();
+  let wipeCounts = $state<Counts | null>(null);
+  let wipeText = $state("");
 
   onMount(async () => {
     lastBackup = readLastBackup();
@@ -168,6 +173,36 @@
     else showError("settings.protectFailed");
     busy = false;
   }
+
+  // Opens the dialog and shows what is about to be deleted.
+  async function openWipe() {
+    message = "";
+    wipeText = "";
+    try {
+      wipeCounts = summarizeBackup(await createBackup());
+    } catch {
+      wipeCounts = null;
+    }
+    wipeDialog?.showModal();
+  }
+
+  // The person has typed the word and pressed the red button: everything is deleted.
+  async function confirmWipe() {
+    if (!isWipeConfirmed(wipeText, t("settings.wipeWord"))) return;
+    busy = true;
+    try {
+      await wipeAllData();
+      endGame(); // the game in progress was deleted too
+      lastBackup = null;
+      wipeDialog?.close();
+      show(t("settings.wiped"));
+    } catch {
+      wipeDialog?.close();
+      showError("settings.wipeFailed");
+    } finally {
+      busy = false;
+    }
+  }
 </script>
 
 <main>
@@ -232,6 +267,16 @@
       </section>
     {/if}
 
+    <section class="danger-zone">
+      <h2>{t("settings.wipe")}</h2>
+      <p class="replace">{t("settings.wipeText")}</p>
+      <div class="buttons">
+        <button class="danger" disabled={busy} onclick={openWipe}>
+          {t("settings.wipe")}
+        </button>
+      </div>
+    </section>
+
     <p class="message" class:failed role={failed ? "alert" : "status"}>
       {message}
     </p>
@@ -266,6 +311,43 @@
         </button>
       </div>
     {/if}
+  </dialog>
+
+  <dialog bind:this={wipeDialog}>
+    <h2>{t("settings.wipeTitle")}</h2>
+    <p class="replace"><strong>{t("settings.wipeWarning")}</strong></p>
+    {#if wipeCounts}
+      <p>{t("settings.nowOnDevice")}: {counts(wipeCounts)}</p>
+    {/if}
+    <p>{t("settings.gameDeleted")}</p>
+    <div class="buttons">
+      <button disabled={busy} onclick={() => save(false)}>
+        {t("settings.wipeBackupFirst")}
+      </button>
+    </div>
+    <label>
+      {t("settings.wipeType", { word: t("settings.wipeWord") })}
+      <input
+        bind:value={wipeText}
+        autocomplete="off"
+        autocapitalize="characters"
+        autocorrect="off"
+        spellcheck="false"
+      />
+    </label>
+    <p class="message" class:failed role={failed ? "alert" : "status"}>
+      {message}
+    </p>
+    <div class="actions">
+      <button onclick={() => wipeDialog?.close()}>{t("common.cancel")}</button>
+      <button
+        class="danger"
+        disabled={busy || !isWipeConfirmed(wipeText, t("settings.wipeWord"))}
+        onclick={confirmWipe}
+      >
+        {t("settings.wipeConfirm")}
+      </button>
+    </div>
   </dialog>
 </main>
 
@@ -375,5 +457,27 @@
   dd {
     margin: 0.1rem 0 0;
     font-weight: 600;
+  }
+
+  .danger-zone {
+    border-color: var(--red);
+  }
+
+  label {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0.75rem 0 0.4rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  input {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.7rem;
   }
 </style>
