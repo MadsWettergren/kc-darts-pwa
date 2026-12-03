@@ -5,8 +5,8 @@
   import { formatDate } from "../format";
   import { i18n, setLocale, t } from "../i18n/index.svelte";
   import { LANGUAGE_NAMES, LOCALES } from "../i18n/locale";
-  import { navigate } from "../router.svelte";
-  import { endGame } from "../session.svelte";
+  import { navigate } from "../app/router.svelte";
+  import { endGame } from "../app/session.svelte";
   import {
     BackupError,
     MAX_BACKUP_CHARACTERS,

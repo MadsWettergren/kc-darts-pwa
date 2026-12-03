@@ -5,7 +5,7 @@
   import type { Game } from "../games";
   import type { MessageKey } from "../i18n/da";
   import { t } from "../i18n/index.svelte";
-  import { session, setGame, startCricket } from "../session.svelte";
+  import { session, setGame, startCricket } from "../app/session.svelte";
 
   // App.svelte only shows this screen while a Mickey Mouse game exists.
   const game = $derived(

@@ -12,7 +12,7 @@
   } from "../storage/players";
   import type { MessageKey } from "../i18n/da";
   import { t } from "../i18n/index.svelte";
-  import { navigate } from "../router.svelte";
+  import { navigate } from "../app/router.svelte";
 
   const errorKey: Record<PlayerErrorCode, MessageKey> = {
     empty: "players.error.empty",

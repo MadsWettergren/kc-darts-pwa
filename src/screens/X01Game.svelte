@@ -4,7 +4,7 @@
   import { reduce, type Action } from "../engines/x01";
   import type { Game } from "../games";
   import { t } from "../i18n/index.svelte";
-  import { session, setGame, startX01 } from "../session.svelte";
+  import { session, setGame, startX01 } from "../app/session.svelte";
 
   // App.svelte only shows this screen while an X01 game exists.
   const game = $derived((session.game as Extract<Game, { kind: "x01" }>).state);

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { gameMode } from "./games";
-  import { router, replace } from "./router.svelte";
-  import { restoreSession, session } from "./session.svelte";
+  import { router, replace } from "./app/router.svelte";
+  import { restoreSession, session } from "./app/session.svelte";
   import MenuScreen from "./screens/MenuScreen.svelte";
   import PlayersScreen from "./screens/PlayersScreen.svelte";
   import PlayerSelectScreen from "./screens/PlayerSelectScreen.svelte";

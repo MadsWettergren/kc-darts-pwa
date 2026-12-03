@@ -2,7 +2,7 @@
   import StatisticsView from "../components/StatisticsView.svelte";
   import { modeKey } from "../games";
   import { t } from "../i18n/index.svelte";
-  import { navigate } from "../router.svelte";
+  import { navigate } from "../app/router.svelte";
   import type { LeaderboardMode } from "../storage/db";
   import {
     LEADERBOARD_MODES,

@@ -2,8 +2,8 @@
   import type { Snippet } from "svelte";
   import type { GameStatus } from "../games";
   import { t } from "../i18n/index.svelte";
-  import { replace, setLeaveGuard } from "../router.svelte";
-  import { endGame, session } from "../session.svelte";
+  import { replace, setLeaveGuard } from "../app/router.svelte";
+  import { endGame, session } from "../app/session.svelte";
   import GameLayout from "./GameLayout.svelte";
   import { playFanfare } from "../platform/sound.svelte";
   import { keepScreenOn } from "../platform/wakelock";

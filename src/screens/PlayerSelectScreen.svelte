@@ -8,16 +8,16 @@
     MIN_FIRST_TO,
     MIN_PLAYERS,
   } from "../engines/x01";
-  import type { Mode } from "../routes";
+  import type { Mode } from "../app/routes";
   import { t } from "../i18n/index.svelte";
-  import { navigate } from "../router.svelte";
+  import { navigate } from "../app/router.svelte";
   import { isUnfinished, modeKey } from "../games";
   import {
     session,
     startBermuda,
     startCricket,
     startX01,
-  } from "../session.svelte";
+  } from "../app/session.svelte";
 
   let { mode }: { mode: Mode } = $props();
 
