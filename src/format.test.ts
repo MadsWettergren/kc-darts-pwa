@@ -45,3 +45,24 @@ describe('formatDate', () => {
     expect(formatDate(new Date(2027, 0, 15).getTime())).toBe('15. januar 2027');
   });
 });
+
+describe('in English', () => {
+  it('uses a point for the decimals and a comma between the thousands', () => {
+    expect(formatDecimal(62.44, 1, 'en')).toBe('62.4');
+    expect(formatDecimal(1234.5, 1, 'en')).toBe('1,234.5');
+  });
+
+  it('writes a percent without a space', () => {
+    expect(formatPercent(0.5833, 'en')).toBe('58%');
+    expect(formatPercent(1, 'en')).toBe('100%');
+  });
+
+  it('writes the day first and the month in full', () => {
+    expect(formatDate(new Date(2026, 11, 3).getTime(), 'en')).toBe('3 December 2026');
+  });
+
+  it('shows the dash for nothing, in both languages', () => {
+    expect(formatDecimal(null, 1, 'en')).toBe(DASH);
+    expect(formatPercent(null, 'en')).toBe(DASH);
+  });
+});

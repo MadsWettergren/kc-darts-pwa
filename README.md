@@ -2,7 +2,7 @@
 
 A darts scoring app for phone and tablet, built as an installable web app (a PWA). It has four game modes, saved players and a win leaderboard for each mode. It works fully offline, needs no account and no server, and keeps all its data in your own browser.
 
-The interface is in Danish. An English translation is planned.
+The interface is in Danish and English. It starts in the device's language, and the language can be changed under _Settings_.
 
 KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and SQLite. The behaviour of the original is kept, and the places where the original left a rule open have been decided (see [Game rules](#game-rules)).
 
@@ -43,6 +43,7 @@ KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and 
 - **Backup and restore:** save your players and leaderboards to a file, and restore them later. A restore replaces everything on the device and never merges, and the app says so clearly before it does anything.
 - **Wipe all data:** a setting that deletes every player, leaderboard and game on the device. It asks for the word SLET to be typed, and offers to save a backup first.
 - **Statistics:** games played, wins, win rate and round wins per player and mode, the 3-dart average, points per turn and best turn for 501 and 301, and a head-to-head comparison between any two players. The numbers are built from the record of finished games, so they start from the first game played after the statistics were added.
+- **Danish and English,** including numbers and dates. The choice is remembered on the device.
 
 ## Install it on your phone
 
@@ -215,7 +216,9 @@ src/
     games.ts              Reads the finished games
   i18n/
     da.ts                 Every Danish text, by key
-    index.svelte.ts       The t() function that looks texts up
+    en.ts                 Every English text, with the same keys
+    index.svelte.ts       The t() function and the current language
+    locale.ts             The languages, and which one to start in
   screens/                One Svelte file per screen
   components/             Shared pieces: GameLayout, GameShell, PlayerCard, UpdateBanner, StatisticsView
 public/
@@ -316,7 +319,11 @@ Replace `public/sounds/click.wav` or `public/sounds/fanfare.flac`. Their volumes
 
 ### Texts and languages
 
-Every text is a key in `src/i18n/da.ts`, used as `t('key')`. To add a language, copy `da.ts` to a new file with the same keys (TypeScript checks that none is missing), add it to `src/i18n/index.svelte.ts`, and add a way to choose it.
+Every text is a key in `src/i18n/da.ts` (Danish) and `src/i18n/en.ts` (English), used as `t('key')`. TypeScript refuses to build if the two files do not have exactly the same keys, and a test checks that both use the same `{placeholders}`.
+
+The app starts in the language that was chosen under _Settings_. If none was chosen, it uses the first of the device's languages that the app has (Danish or English), and English if there is none. Numbers and dates follow the language (`src/format.ts`).
+
+To add a language: add its code to `LOCALES` and a name in `LANGUAGE_NAMES` and `INTL_LOCALE` in `src/i18n/locale.ts`, write a file with the same keys as `en.ts`, and register it in `src/i18n/index.svelte.ts`.
 
 ### The database
 
@@ -347,10 +354,10 @@ A change to the stored data needs a **new** version in `src/storage/db.ts`, with
 - Sounds and a mute button
 - Installable, offline-capable app with an update banner
 - Statistics, and a record of every finished game
+- English translation
 
 **Planned**
 
-- English translation, with a language setting
 - A cleaner folder structure, because many files sit directly in `src` and a few other folders
 - A choice of license
 

@@ -90,9 +90,11 @@ describe('wipeAllData', () => {
   it('keeps the preferences: the mute setting and the storage question', async () => {
     store.set('kc-darts-muted', '1');
     store.set('kc-darts-asked-storage', '1');
+    store.set('kc-darts-language', 'en');
     await wipeAllData();
     expect(store.get('kc-darts-muted')).toBe('1');
     expect(store.get('kc-darts-asked-storage')).toBe('1');
+    expect(store.get('kc-darts-language')).toBe('en');
   });
 
   it('leaves a database that works, and a name that was in use can be used again', async () => {

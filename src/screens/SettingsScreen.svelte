@@ -2,7 +2,9 @@
   import { onMount } from "svelte";
   import { canShareBackup, downloadBackup, shareBackup } from "../backupFile";
   import type { MessageKey } from "../i18n/da";
-  import { t } from "../i18n/index.svelte";
+  import { formatDate } from "../format";
+  import { i18n, setLocale, t } from "../i18n/index.svelte";
+  import { LANGUAGE_NAMES, LOCALES } from "../i18n/locale";
   import { navigate } from "../router.svelte";
   import { endGame } from "../session.svelte";
   import {
@@ -80,11 +82,7 @@
   }
 
   const dateOf = (when: number | string) =>
-    new Date(when).toLocaleDateString("da-DK", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    formatDate(typeof when === "number" ? when : Date.parse(when), i18n.locale);
 
   function show(text: string) {
     message = text;
@@ -216,6 +214,20 @@
   </header>
 
   <div class="content">
+    <section>
+      <h2>{t("settings.language")}</h2>
+      <div class="buttons">
+        {#each LOCALES as code (code)}
+          <button
+            class:primary={i18n.locale === code}
+            aria-pressed={i18n.locale === code}
+            onclick={() => setLocale(code)}
+          >
+            {LANGUAGE_NAMES[code]}
+          </button>
+        {/each}
+      </div>
+    </section>
     <section>
       <h2>{t("settings.backup")}</h2>
       <p>{t("settings.backupText")}</p>

@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { formatDate, formatDecimal, formatPercent } from "../format";
   import { modeKey } from "../games";
-  import { t } from "../i18n/index.svelte";
+  import { i18n, t } from "../i18n/index.svelte";
   import {
     firstGameAt,
     headToHead,
@@ -117,7 +117,7 @@
             </div>
             <div class="tile">
               <small>{t("stats.winRate")}</small><b>
-                {formatPercent(stats.winRate)}
+                {formatPercent(stats.winRate, i18n.locale)}
               </b>
             </div>
             <div class="tile">
@@ -130,12 +130,12 @@
             <div class="tiles three">
               <div class="tile">
                 <small>{t("stats.average")}</small><b>
-                  {formatDecimal(stats.threeDartAverage)}
+                  {formatDecimal(stats.threeDartAverage, 1, i18n.locale)}
                 </b>
               </div>
               <div class="tile">
                 <small>{t("stats.pointsPerTurn")}</small><b>
-                  {formatDecimal(stats.pointsPerTurn)}
+                  {formatDecimal(stats.pointsPerTurn, 1, i18n.locale)}
                 </b>
               </div>
               <div class="tile">
@@ -205,7 +205,9 @@
       </div>
 
       {#if since !== null}
-        <p class="since">{t("stats.since", { date: formatDate(since) })}</p>
+        <p class="since">
+          {t("stats.since", { date: formatDate(since, i18n.locale) })}
+        </p>
       {/if}
     {/if}
   </div>

@@ -189,7 +189,7 @@ export const da = {
   'stats.pointsPerTurn': 'Point pr. tur',
   'stats.bestTurn': 'Bedste tur',
   'stats.versus': 'Indbyrdes mod',
-  'stats.sharedGames': '{n} fælles spil',
+  'stats.sharedGames': 'Fælles spil: {n}',
   'stats.wonByOthers': '{n} vundet af andre',
   'stats.noShared': 'Ingen fælles spil endnu.',
   'stats.needTwo': 'Spil med mindst to forskellige spillere for at se indbyrdes opgør.',
@@ -197,6 +197,8 @@ export const da = {
   'stats.empty.title': '📊 Ingen spil endnu',
   'stats.empty.text': 'Statistikken bygger på de spil, der er afsluttet i denne version. Spil et spil for at komme i gang!',
   'stats.error': 'Kunne ikke hente statistikken. Prøv igen.',
+
+  'settings.language': 'Sprog / Language',
 } as const;
 
 export type MessageKey = keyof typeof da;

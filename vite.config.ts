@@ -19,8 +19,8 @@ export default defineConfig({
         manifest: {
           name: 'KC Dart',
           short_name: 'KC Dart',
-          description: 'Pointtælling til 501, 301, Mickey Mouse og Bermuda Triangle',
-          lang: 'da',
+          description: 'Darts scoring for 501, 301, Mickey Mouse and Bermuda Triangle',
+          lang: 'en',
           display: 'standalone',
           orientation: 'any',
           theme_color: '#1f1f1f',
