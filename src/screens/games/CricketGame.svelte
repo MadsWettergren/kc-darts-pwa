@@ -1,11 +1,11 @@
 <script lang="ts">
-  import GameShell from "../components/GameShell.svelte";
-  import PlayerCard from "../components/PlayerCard.svelte";
-  import { isDead, reduce, type Action, type Target } from "../engines/cricket";
-  import type { Game } from "../domain/games";
-  import type { MessageKey } from "../i18n/da";
-  import { t } from "../i18n/index.svelte";
-  import { session, setGame, startCricket } from "../app/session.svelte";
+  import GameShell from "../../components/game/GameShell.svelte";
+  import PlayerCard from "../../components/game/PlayerCard.svelte";
+  import { isDead, reduce, type Action, type Target } from "../../engines/cricket";
+  import type { Game } from "../../domain/games";
+  import type { MessageKey } from "../../i18n/da";
+  import { t } from "../../i18n/index.svelte";
+  import { session, setGame, startCricket } from "../../app/session.svelte";
 
   // App.svelte only shows this screen while a Mickey Mouse game exists.
   const game = $derived(

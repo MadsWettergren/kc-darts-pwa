@@ -1,10 +1,10 @@
 <script lang="ts">
-  import GameShell from "../components/GameShell.svelte";
-  import PlayerCard from "../components/PlayerCard.svelte";
-  import { reduce, type Action } from "../engines/x01";
-  import type { Game } from "../domain/games";
-  import { t } from "../i18n/index.svelte";
-  import { session, setGame, startX01 } from "../app/session.svelte";
+  import GameShell from "../../components/game/GameShell.svelte";
+  import PlayerCard from "../../components/game/PlayerCard.svelte";
+  import { reduce, type Action } from "../../engines/x01";
+  import type { Game } from "../../domain/games";
+  import { t } from "../../i18n/index.svelte";
+  import { session, setGame, startX01 } from "../../app/session.svelte";
 
   // App.svelte only shows this screen while an X01 game exists.
   const game = $derived((session.game as Extract<Game, { kind: "x01" }>).state);

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { t } from "../i18n/index.svelte";
+  import { t } from "../../i18n/index.svelte";
 
   let {
     title,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "../i18n/index.svelte";
+  import { t } from "../../i18n/index.svelte";
 
   // `marks` (0 to 3 for each of the nine targets) is only given by Mickey Mouse,
   // in the same order as LABELS: the numbers first, then Double, Treble and Bull.

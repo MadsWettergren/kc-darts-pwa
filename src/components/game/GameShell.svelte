@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { GameStatus } from "../domain/games";
-  import { t } from "../i18n/index.svelte";
-  import { replace, setLeaveGuard } from "../app/router.svelte";
-  import { endGame, session } from "../app/session.svelte";
+  import type { GameStatus } from "../../domain/games";
+  import { t } from "../../i18n/index.svelte";
+  import { replace, setLeaveGuard } from "../../app/router.svelte";
+  import { endGame, session } from "../../app/session.svelte";
   import GameLayout from "./GameLayout.svelte";
-  import { playFanfare } from "../platform/sound.svelte";
-  import { keepScreenOn } from "../platform/wakelock";
+  import { playFanfare } from "../../platform/sound.svelte";
+  import { keepScreenOn } from "../../platform/wakelock";
 
   // Everything every game has in common: the layout, the win dialog, the leave dialog,
   // the Back-button guard and the finished screen. A game screen supplies only its own

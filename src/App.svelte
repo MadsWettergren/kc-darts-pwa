@@ -7,9 +7,9 @@
   import PlayersScreen from "./screens/PlayersScreen.svelte";
   import PlayerSelectScreen from "./screens/PlayerSelectScreen.svelte";
   import LeaderboardScreen from "./screens/LeaderboardScreen.svelte";
-  import X01Game from "./screens/X01Game.svelte";
-  import CricketGame from "./screens/CricketGame.svelte";
-  import BermudaGame from "./screens/BermudaGame.svelte";
+  import X01Game from "./screens/games/X01Game.svelte";
+  import CricketGame from "./screens/games/CricketGame.svelte";
+  import BermudaGame from "./screens/games/BermudaGame.svelte";
   import { initSound } from "./platform/sound.svelte";
   import { trackKeyboard } from "./platform/viewport";
   import UpdateBanner from "./components/UpdateBanner.svelte";

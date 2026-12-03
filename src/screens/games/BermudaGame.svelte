@@ -1,17 +1,17 @@
 <script lang="ts">
-  import GameShell from "../components/GameShell.svelte";
-  import PlayerCard from "../components/PlayerCard.svelte";
+  import GameShell from "../../components/game/GameShell.svelte";
+  import PlayerCard from "../../components/game/PlayerCard.svelte";
   import {
     STAGES,
     gameWinnerId,
     isGridStage,
     reduce,
     type Action,
-  } from "../engines/bermuda";
-  import type { Game } from "../domain/games";
-  import type { MessageKey } from "../i18n/da";
-  import { t } from "../i18n/index.svelte";
-  import { session, setGame, startBermuda } from "../app/session.svelte";
+  } from "../../engines/bermuda";
+  import type { Game } from "../../domain/games";
+  import type { MessageKey } from "../../i18n/da";
+  import { t } from "../../i18n/index.svelte";
+  import { session, setGame, startBermuda } from "../../app/session.svelte";
 
   // App.svelte only shows this screen while a Bermuda game exists.
   const game = $derived(
