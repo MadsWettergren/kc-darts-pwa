@@ -15,6 +15,7 @@
   import UpdateBanner from "./components/UpdateBanner.svelte";
   import { initPwa } from "./pwa.svelte";
   import SettingsScreen from "./screens/SettingsScreen.svelte";
+  import { askForPersistentStorageOnFirstOpen } from "./storage/persist";
 
   const route = $derived(router.route);
   const game = $derived(session.game);
@@ -24,6 +25,7 @@
     initSound();
     trackKeyboard();
     initPwa();
+    void askForPersistentStorageOnFirstOpen();
   });
 
   // A refresh or a bookmark on #/game goes back to the saved game, if there is one.

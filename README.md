@@ -125,6 +125,7 @@ Everything is stored in the browser on the device you use, and nothing is sent a
 - **localStorage** holds only the mute setting.
 - Data is per browser and per device. Your phone and your tablet each have their own players and leaderboards.
 - Clearing the site's data, or a browser that cleans up storage, deletes everything. Installing the app to the home screen makes this less likely. Safari in particular can remove the data of sites that have not been used for a while.
+- The app asks the browser to protect its data against automatic cleanup, once when it is first opened and once more after your first finished game if the browser said no. The _Indstillinger_ screen shows whether it is protected.
 - Use _Indstillinger_ to save a backup file (and share it from your phone). A restore **replaces** everything on the device with the file's contents. The game in progress is not part of a backup.
 
 ## Getting started (development)
