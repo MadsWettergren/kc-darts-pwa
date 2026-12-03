@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { MessageKey } from "../i18n/da";
+  import StatisticsView from "../components/StatisticsView.svelte";
+  import { modeKey } from "../games";
   import { t } from "../i18n/index.svelte";
   import { navigate } from "../router.svelte";
   import type { LeaderboardMode } from "../storage/db";
@@ -9,15 +10,9 @@
     type RankedRow,
   } from "../storage/leaderboard";
 
-  const modeKey: Record<LeaderboardMode, MessageKey> = {
-    "501": "mode.501",
-    "301": "mode.301",
-    mickeyMouse: "mode.mickeyMouse",
-    bermuda: "mode.bermuda",
-  };
-
   const medals = ["🥇", "🥈", "🥉"];
 
+  let view = $state<"ranking" | "statistics">("ranking");
   let mode = $state<LeaderboardMode>("501");
   let rows = $state<RankedRow[]>([]);
   let loaded = $state(false);
@@ -51,49 +46,70 @@
 <main>
   <header>
     <button onclick={() => navigate("/")}>{t("common.back")}</button>
-    <h1>{t("leaderboard.title")}</h1>
+    <div class="switch">
+      <button
+        class:on={view === "ranking"}
+        aria-pressed={view === "ranking"}
+        onclick={() => (view = "ranking")}
+      >
+        {t("stats.view.ranking")}
+      </button>
+      <button
+        class:on={view === "statistics"}
+        aria-pressed={view === "statistics"}
+        onclick={() => (view = "statistics")}
+      >
+        {t("stats.view.statistics")}
+      </button>
+    </div>
   </header>
 
-  <div class="tabs" role="tablist">
-    {#each LEADERBOARD_MODES as m (m)}
-      <button
-        role="tab"
-        aria-selected={mode === m}
-        class:selected={mode === m}
-        onclick={() => (mode = m)}
-      >
-        {t(modeKey[m])}
-      </button>
-    {/each}
-  </div>
-
-  <div class="list">
-    {#if failed}
-      <p class="error" role="alert">{t("leaderboard.error")}</p>
-    {:else if loaded && rows.length === 0}
-      <div class="empty">
-        <strong>{t("leaderboard.empty.title")}</strong>
-        <span>{t("leaderboard.empty.text")}</span>
-      </div>
-    {:else if loaded}
-      <ol>
-        <li class="head" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span class="num">{t("leaderboard.games")}</span>
-          <span class="num">{t("leaderboard.legs")}</span>
-        </li>
-        {#each rows as row (row.key)}
-          <li>
-            <span class="rank">{medals[row.rank - 1] ?? row.rank}</span>
-            <span class="name">{row.playerName}</span>
-            <span class="num wins">{row.wins}</span>
-            <span class="num legs">{row.legs}</span>
-          </li>
+  {#if view === "ranking"}
+    <div class="ranking">
+      <div class="tabs" role="tablist">
+        {#each LEADERBOARD_MODES as m (m)}
+          <button
+            role="tab"
+            aria-selected={mode === m}
+            class:selected={mode === m}
+            onclick={() => (mode = m)}
+          >
+            {t(modeKey[m])}
+          </button>
         {/each}
-      </ol>
-    {/if}
-  </div>
+      </div>
+
+      <div class="list">
+        {#if failed}
+          <p class="error" role="alert">{t("leaderboard.error")}</p>
+        {:else if loaded && rows.length === 0}
+          <div class="empty">
+            <strong>{t("leaderboard.empty.title")}</strong>
+            <span>{t("leaderboard.empty.text")}</span>
+          </div>
+        {:else if loaded}
+          <ol>
+            <li class="head" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span class="num">{t("leaderboard.games")}</span>
+              <span class="num">{t("leaderboard.legs")}</span>
+            </li>
+            {#each rows as row (row.key)}
+              <li>
+                <span class="rank">{medals[row.rank - 1] ?? row.rank}</span>
+                <span class="name">{row.playerName}</span>
+                <span class="num wins">{row.wins}</span>
+                <span class="num legs">{row.legs}</span>
+              </li>
+            {/each}
+          </ol>
+        {/if}
+      </div>
+    </div>
+  {:else}
+    <StatisticsView />
+  {/if}
 </main>
 
 <style>
@@ -103,7 +119,7 @@
     margin: 0 auto;
     padding: 0.75rem;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 0.6rem;
   }
 
@@ -113,9 +129,33 @@
     gap: 0.75rem;
   }
 
-  h1 {
-    margin: 0;
-    font-size: 1.25rem;
+  .switch {
+    margin-left: auto;
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .switch button {
+    border: none;
+    border-radius: 0;
+    background: none;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+  }
+
+  .switch .on {
+    background: var(--pink);
+    color: var(--on-color);
+    font-weight: 700;
+  }
+
+  .ranking {
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.6rem;
   }
 
   .tabs {
@@ -134,6 +174,7 @@
 
   .tabs .selected {
     background: var(--pink);
+    border-color: transparent;
     color: var(--on-color);
     font-weight: 700;
   }

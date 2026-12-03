@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { firstGameAt, headToHead, knownPlayers, playerStats } from './statistics';
+import {
+  firstGameAt,
+  headToHead,
+  knownPlayers,
+  mostActivePlayerId,
+  mostCommonOpponentId,
+  playerStats,
+} from './statistics';
 import type { GameRecord, LeaderboardMode } from './storage/db';
 
 type Stats = NonNullable<GameRecord['players'][number]['stats']>;
@@ -276,5 +283,47 @@ describe('firstGameAt', () => {
   it('is the time of the earliest game, in whatever order they come', () => {
     expect(firstGameAt(GAMES)).toBe(1000);
     expect(firstGameAt([...GAMES].reverse())).toBe(1000);
+  });
+});
+
+describe('mostActivePlayerId', () => {
+  it('is the player with the most games', () => {
+    expect(mostActivePlayerId(GAMES, 'all')).toBe('a');
+  });
+
+  it('looks only at the chosen mode', () => {
+    expect(mostActivePlayerId(GAMES, 'bermuda')).toBe('a');
+    expect(mostActivePlayerId(GAMES, '301')).toBe('a');
+  });
+
+  it('lets the first name in Danish order win a tie', () => {
+    // Anna, Ben and Clara have one Mickey Mouse game each.
+    expect(mostActivePlayerId(GAMES, 'mickeyMouse')).toBe('a');
+  });
+
+  it('is null without games', () => {
+    expect(mostActivePlayerId([], 'all')).toBeNull();
+  });
+});
+
+describe('mostCommonOpponentId', () => {
+  it('is the player they have played most games with', () => {
+    expect(mostCommonOpponentId(GAMES, 'a', 'all')).toBe('b'); // 4 games, against 2 with Clara
+    expect(mostCommonOpponentId(GAMES, 'c', 'all')).toBe('a'); // 2 games, against 1 with Ben
+  });
+
+  it('looks only at the chosen mode', () => {
+    expect(mostCommonOpponentId(GAMES, 'a', 'bermuda')).toBe('c');
+  });
+
+  it('lets the first name win a tie', () => {
+    // In the Mickey Mouse game, Anna played Ben and Clara once each.
+    expect(mostCommonOpponentId(GAMES, 'a', 'mickeyMouse')).toBe('b');
+  });
+
+  it('is null when the player has not played, or had no opponent in that mode', () => {
+    expect(mostCommonOpponentId(GAMES, 'nobody', 'all')).toBeNull();
+    expect(mostCommonOpponentId(GAMES, 'b', 'bermuda')).toBeNull();
+    expect(mostCommonOpponentId([], 'a', 'all')).toBeNull();
   });
 });

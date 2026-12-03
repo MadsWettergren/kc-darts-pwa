@@ -175,6 +175,28 @@ export const da = {
 
   'count.game.one': '1 spil i historikken',
   'count.game.other': '{n} spil i historikken',
+
+  'stats.view.ranking': 'Rangliste',
+  'stats.view.statistics': 'Statistik',
+  'stats.mode.all': 'Alle',
+  'stats.player': 'Spiller',
+  'stats.games': 'Spil',
+  'stats.wins': 'Sejre',
+  'stats.winRate': 'Sejrsrate',
+  'stats.rounds': 'Runder vundet',
+  'stats.x01Only': 'Kun 501 og 301',
+  'stats.average': 'Gns. pr. 3 pile',
+  'stats.pointsPerTurn': 'Point pr. tur',
+  'stats.bestTurn': 'Bedste tur',
+  'stats.versus': 'Indbyrdes mod',
+  'stats.sharedGames': '{n} fælles spil',
+  'stats.wonByOthers': '{n} vundet af andre',
+  'stats.noShared': 'Ingen fælles spil endnu.',
+  'stats.needTwo': 'Spil med mindst to forskellige spillere for at se indbyrdes opgør.',
+  'stats.since': 'Tal siden {date}',
+  'stats.empty.title': '📊 Ingen spil endnu',
+  'stats.empty.text': 'Statistikken bygger på de spil, der er afsluttet i denne version. Spil et spil for at komme i gang!',
+  'stats.error': 'Kunne ikke hente statistikken. Prøv igen.',
 } as const;
 
 export type MessageKey = keyof typeof da;

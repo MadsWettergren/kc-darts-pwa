@@ -134,3 +134,40 @@ export function knownPlayers(games: GameRecord[], mode: ModeFilter): KnownPlayer
 export function firstGameAt(games: GameRecord[]): number | null {
   return games.length === 0 ? null : Math.min(...games.map((g) => g.finishedAt));
 }
+
+// Who to show first in the player picker: the player with the most games. A tie goes to the first
+// name in Danish order.
+export function mostActivePlayerId(games: GameRecord[], mode: ModeFilter): string | null {
+  let best: KnownPlayer | null = null;
+  for (const player of knownPlayers(games, mode)) {
+    if (!best || player.games > best.games) best = player;
+  }
+  return best?.id ?? null;
+}
+
+// Who to show first as the opponent: the player they have played most games with. A tie goes to
+// the first name in Danish order. null when they have not played anyone.
+export function mostCommonOpponentId(
+  games: GameRecord[],
+  playerId: string,
+  mode: ModeFilter,
+): string | null {
+  const shared = new Map<string, number>();
+  for (const game of games) {
+    if (!inMode(game, mode) || !game.players.some((p) => p.id === playerId)) continue;
+    for (const p of game.players) {
+      if (p.id !== playerId) shared.set(p.id, (shared.get(p.id) ?? 0) + 1);
+    }
+  }
+
+  let best: string | null = null;
+  let bestCount = 0;
+  for (const player of knownPlayers(games, mode)) {
+    const count = shared.get(player.id) ?? 0;
+    if (count > bestCount) {
+      best = player.id;
+      bestCount = count;
+    }
+  }
+  return best;
+}

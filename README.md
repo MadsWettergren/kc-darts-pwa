@@ -42,6 +42,7 @@ KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and 
 - **Phone details:** player names start with a capital letter, and dialogs move up above the on-screen keyboard.
 - **Backup and restore:** save your players and leaderboards to a file, and restore them later. A restore replaces everything on the device and never merges, and the app says so clearly before it does anything.
 - **Wipe all data:** a setting that deletes every player, leaderboard and game on the device. It asks for the word SLET to be typed, and offers to save a backup first.
+- **Statistics:** games played, wins, win rate and round wins per player and mode, the 3-dart average, points per turn and best turn for 501 and 301, and a head-to-head comparison between any two players. The numbers are built from the record of finished games, so they start from the first game played after the statistics were added.
 
 ## Install it on your phone
 
@@ -196,6 +197,8 @@ src/
   viewport.ts             Measures the on-screen keyboard so dialogs can move above it
   wakelock.ts             Keeps the screen on while a game is on screen
   backupFile.ts           Saving and sharing the backup file in the browser
+  statistics.ts           Works out the statistics from the finished games (pure functions)
+  format.ts               Danish number and date formatting
   engines/
     x01.ts                501 and 301 rules
     cricket.ts            Mickey Mouse rules
@@ -208,11 +211,13 @@ src/
     backup.ts             Creates, checks and restores backups
     backupStatus.ts       The date of the last backup, and the reminder
     persist.ts            Asks the browser to protect the data
+    gameRecord.ts         Builds the record that is kept for a finished game
+    games.ts              Reads the finished games
   i18n/
     da.ts                 Every Danish text, by key
     index.svelte.ts       The t() function that looks texts up
   screens/                One Svelte file per screen
-  components/             Shared pieces: GameLayout, GameShell, PlayerCard, UpdateBanner
+  components/             Shared pieces: GameLayout, GameShell, PlayerCard, UpdateBanner, StatisticsView
 public/
   appicon.png             The source of the app icons
   sounds/                 click.wav and fanfare.flac
@@ -341,10 +346,10 @@ A change to the stored data needs a **new** version in `src/storage/db.ts`, with
 - Danish interface
 - Sounds and a mute button
 - Installable, offline-capable app with an update banner
+- Statistics, and a record of every finished game
 
 **Planned**
 
-- Statistics: games played, win rate per mode, average points per turn, and head-to-head between two players
 - English translation, with a language setting
 - A cleaner folder structure, because many files sit directly in `src` and a few other folders
 - A choice of license
