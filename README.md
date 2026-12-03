@@ -261,7 +261,7 @@ IndexedDB is accessed through [Dexie](https://dexie.org/). The database is versi
 | 2       | adds `currentGame` |
 | 3       | adds `leaderboard` |
 
-The saved game has its own `SAVE_VERSION` (currently 2), checked when it is loaded. A save that is from another version, or whose shape does not match its kind of game, is discarded instead of crashing the app.
+The saved game has its own `SAVE_VERSION` (currently 3), checked when it is loaded. A save that is from another version, or whose shape does not match its kind of game, is discarded instead of crashing the app.
 
 ### Sound
 

@@ -294,3 +294,106 @@ describe('winning the game', () => {
     }
   });
 });
+
+describe('statistics for a finished game', () => {
+  const ZERO = { turns: 0, darts: 0, points: 0, bestTurn: 0 };
+  const statsOf = (state: X01State) => state.players.map((p) => p.stats);
+  const taps = (value: number, times: number): Action[] =>
+    Array.from({ length: times }, () => tap(value));
+
+  it('start at zero', () => {
+    expect(statsOf(newGame())).toEqual([ZERO, ZERO]);
+  });
+
+  it('are not added up until the round win is confirmed', () => {
+    const midGame = run(newGame({ startScore: 301 }), tap(20), tap(20), confirm, tap(5));
+    expect(statsOf(midGame)).toEqual([ZERO, ZERO]);
+
+    const won = winRound(newGame({ startScore: 301 }));
+    expect(won.status).toBe('roundWon');
+    expect(statsOf(won)).toEqual([ZERO, ZERO]);
+  });
+
+  it('count the darts, points and turns of every player, including the winning turn', () => {
+    // Anna: 60 in her first turn, then 241 to finish. Ben: one dart of 5.
+    const played = run(
+      newGame({ startScore: 301, firstTo: 1 }),
+      ...taps(20, 3),
+      confirm,
+      tap(5),
+      confirm,
+      ...taps(20, 12),
+      tap(1),
+    );
+    expect(played.status).toBe('gameWon');
+
+    const done = reduce(played, confirmWin);
+    expect(done.status).toBe('finished');
+    expect(statsOf(done)).toEqual([
+      { turns: 2, darts: 16, points: 301, bestTurn: 241 },
+      { turns: 1, darts: 1, points: 5, bestTurn: 5 },
+    ]);
+  });
+
+  it('count a turn with no darts, and the winning turn of the player who did not start', () => {
+    const played = run(
+      newGame({ startScore: 301, firstTo: 1 }),
+      confirm, // Anna passes without a dart
+      ...taps(20, 15),
+      tap(1),
+    );
+    expect(statsOf(reduce(played, confirmWin))).toEqual([
+      { turns: 1, darts: 0, points: 0, bestTurn: 0 },
+      { turns: 1, darts: 16, points: 301, bestTurn: 301 },
+    ]);
+  });
+
+  it('do not count a tap the engine ignored', () => {
+    // Anna is on 5 after 15 darts. A tap of 20 is a bust and is ignored, then she finishes.
+    const nearly = bringActiveTo(newGame({ startScore: 301, firstTo: 1 }), 5);
+    const played = run(nearly, tap(20), tap(5));
+    expect(statsOf(reduce(played, confirmWin))).toEqual([
+      { turns: 1, darts: 16, points: 301, bestTurn: 301 },
+      ZERO,
+    ]);
+  });
+
+  it('do not count darts or turns that were taken back with Undo', () => {
+    const game = newGame({ startScore: 301, firstTo: 1 });
+    const clean = run(game, tap(20), tap(20), confirm, ...taps(20, 15), tap(1));
+    const noisy = run(
+      game,
+      tap(7),
+      undo, // a dart taken back
+      tap(20),
+      tap(20),
+      confirm,
+      undo, // a Bekræft taken back...
+      confirm, // ...and pressed again
+      ...taps(20, 15),
+      tap(1),
+    );
+
+    const expected = [
+      { turns: 1, darts: 2, points: 40, bestTurn: 40 },
+      { turns: 1, darts: 16, points: 301, bestTurn: 301 },
+    ];
+    expect(statsOf(reduce(clean, confirmWin))).toEqual(expected);
+    expect(statsOf(reduce(noisy, confirmWin))).toEqual(expected);
+  });
+
+  it('add up over the rounds of a game', () => {
+    // Anna wins round 1, Ben (who starts round 2) wins round 2, and Anna wins round 3.
+    // Every win is one turn of 16 darts and 301 points.
+    const game = newGame({ startScore: 301, firstTo: 3 });
+    const r1 = reduce(winRound(game), confirmWin);
+    const r2 = reduce(winRound(r1), confirmWin);
+    const r3 = reduce(winRound(r2), confirmWin);
+
+    expect(r3.players.map((p) => p.wins)).toEqual([2, 1]);
+    expect(statsOf(r3)).toEqual([
+      { turns: 2, darts: 32, points: 602, bestTurn: 301 },
+      { turns: 1, darts: 16, points: 301, bestTurn: 301 },
+    ]);
+  });
+});

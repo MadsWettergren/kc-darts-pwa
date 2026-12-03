@@ -5,11 +5,21 @@
 export type StartScore = 301 | 501;
 export type Status = 'playing' | 'roundWon' | 'gameWon' | 'finished';
 
+// What a player has done over the finished rounds of a game. The round in progress is not in
+// here until its win is confirmed, so Undo can never leave traces.
+export interface X01Stats {
+  turns: number;
+  darts: number;
+  points: number; // the total of the darts thrown, not the score left
+  bestTurn: number; // the most points in a single turn
+}
+
 export interface Player {
   id: string;
   name: string;
   points: number;
   wins: number;
+  stats: X01Stats;
 }
 
 // The turn log: one entry per dart and one per Confirm. Undo pops the last one.
@@ -64,13 +74,65 @@ export function createGame(setup: GameSetup): X01State {
   return {
     startScore,
     firstTo,
-    players: players.map((p) => ({ id: p.id, name: p.name, points: startScore, wins: 0 })),
+        players: players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      points: startScore,
+      wins: 0,
+      stats: emptyStats(),
+    })),
     activeIndex: 0,
     startIndex: 0,
     status: 'playing',
     winnerId: null,
     log: [],
   };
+}
+
+const emptyStats = (): X01Stats => ({ turns: 0, darts: 0, points: 0, bestTurn: 0 });
+
+function addStats(a: X01Stats, b: X01Stats): X01Stats {
+  return {
+    turns: a.turns + b.turns,
+    darts: a.darts + b.darts,
+    points: a.points + b.points,
+    bestTurn: Math.max(a.bestTurn, b.bestTurn),
+  };
+}
+
+// The numbers of one round, worked out from its turn log. The log holds every dart and every
+// Bekræft of the round, and Undo removes entries from it, so darts and turns that were taken
+// back are never in it, and neither are taps the engine ignored. A turn is the darts between
+// two Bekræft, and a Bekræft with no darts is a turn of nothing. The darts after the last
+// Bekræft are the winning turn, which has no Bekræft of its own.
+function roundStats(log: LogEntry[], playerCount: number): X01Stats[] {
+  const stats = Array.from({ length: playerCount }, () => emptyStats());
+  let darts = 0;
+  let points = 0;
+  let thrower = -1;
+
+  const endTurn = (playerIndex: number) => {
+    const s = stats[playerIndex];
+    s.turns += 1;
+    s.darts += darts;
+    s.points += points;
+    s.bestTurn = Math.max(s.bestTurn, points);
+    darts = 0;
+    points = 0;
+  };
+
+  for (const entry of log) {
+    if (entry.type === 'dart') {
+      darts += 1;
+      points += entry.value;
+      thrower = entry.playerIndex;
+    } else {
+      endTurn(entry.playerIndex);
+    }
+  }
+  if (darts > 0) endTurn(thrower);
+
+  return stats;
 }
 
 export function reduce(state: X01State, action: Action): X01State {
@@ -159,9 +221,13 @@ function undo(state: X01State): X01State {
 function confirmWin(state: X01State): X01State {
   if (state.status !== 'roundWon' && state.status !== 'gameWon') return state;
 
-  const players = state.players.map((p) =>
-    p.id === state.winnerId ? { ...p, wins: p.wins + 1 } : p,
-  );
+  // The round's numbers are added to every player's totals now that the win is final.
+  const round = roundStats(state.log, state.players.length);
+  const players = state.players.map((p, i) => ({
+    ...p,
+    wins: p.id === state.winnerId ? p.wins + 1 : p.wins,
+    stats: addStats(p.stats, round[i]),
+  }));
 
   if (state.status === 'gameWon') {
     return { ...state, players, status: 'finished' };

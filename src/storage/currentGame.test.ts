@@ -142,6 +142,14 @@ describe('current game storage', () => {
     expect(game).toEqual(before);
   });
 
+  it('keeps the statistics an X01 game has built up over its earlier rounds', async () => {
+    const state = x01MidGame();
+    const stats = { turns: 4, darts: 9, points: 120, bestTurn: 60 };
+    const game = x01Game({ ...state, players: state.players.map((p) => ({ ...p, stats })) });
+    await saveCurrentGame(game);
+    expect(await loadCurrentGame()).toEqual(game);
+  });
+
   describe('discards a save it cannot trust', () => {
     const put = (game: unknown, version = SAVE_VERSION) =>
       db.currentGame.put({ id: 'current', version, savedAt: 0, game: game as never });
@@ -232,6 +240,22 @@ describe('current game storage', () => {
       expect(await loadCurrentGame()).toBeNull();
       await put({ kind: 'bermuda', state: { ...bermudaMidGame(), status: 'finished' } });
       expect(await loadCurrentGame()).toBeNull();
+    });
+
+        it('where a player has no stats, as in a save from before statistics', async () => {
+      const state = x01MidGame();
+      const players = state.players.map(({ stats: _stats, ...rest }) => rest);
+      await put({ kind: 'x01', state: { ...state, players } });
+      expect(await loadCurrentGame()).toBeNull();
+    });
+
+    it('X01 where the stats are negative, fractions or text', async () => {
+      for (const bad of [-1, 1.5, '3']) {
+        const state = x01MidGame();
+        const players = state.players.map((p) => ({ ...p, stats: { ...p.stats, darts: bad } }));
+        await put({ kind: 'x01', state: { ...state, players } });
+        expect(await loadCurrentGame()).toBeNull();
+      }
     });
   });
 });

@@ -7,8 +7,8 @@ import { db } from './db';
 // Bump this when the shape of a saved game changes in a way old saves cannot survive.
 // An old save is then discarded instead of crashing the app. Adding a new kind of game
 // does not change the old shapes, so it does not need a bump.
-// 1: a bare X01 state.  2: a tagged game, { kind, state }.
-export const SAVE_VERSION = 2;
+// 1: a bare X01 state.  2: a tagged game, { kind, state }.  3: X01 players have stats.
+export const SAVE_VERSION = 3;
 
 const KEY = 'current';
 const STATUSES = ['playing', 'roundWon', 'gameWon', 'finished'];
@@ -46,13 +46,21 @@ function commonShapeIsRight(state: Loose, playerIsRight: (player: Loose) => bool
 // X01 and Mickey Mouse name one winner, or nobody yet.
 const hasOneWinnerOrNone = (state: Loose) =>
   state.winnerId === null || typeof state.winnerId === 'string';
+const STAT_KEYS = ['turns', 'darts', 'points', 'bestTurn'];
+
+// An X01 player's running totals: four whole numbers, none negative.
+function statsLookRight(value: unknown): boolean {
+  return (
+    isObject(value) && STAT_KEYS.every((key) => isInt(value[key]) && (value[key] as number) >= 0)
+  );
+}
 
 function x01LooksRight(state: unknown): state is X01State {
   return (
     isObject(state) &&
     (state.startScore === 301 || state.startScore === 501) &&
     hasOneWinnerOrNone(state) &&
-    commonShapeIsRight(state, (p) => isInt(p.points))
+    commonShapeIsRight(state, (p) => isInt(p.points) && statsLookRight(p.stats))
   );
 }
 
