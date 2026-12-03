@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { canShareBackup, downloadBackup, shareBackup } from "../backupFile";
+  import { canShareBackup, downloadBackup, shareBackup } from "../platform/backupFile";
   import type { MessageKey } from "../i18n/da";
   import { formatDate } from "../format";
   import { i18n, setLocale, t } from "../i18n/index.svelte";

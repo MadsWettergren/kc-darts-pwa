@@ -1,6 +1,6 @@
 import { gameMode, gamePlayers, gameStatus, gameWinnerId, type Game } from '../games';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
-import { newId } from '../ids';
+import { newId } from '../platform/ids';
 import { buildGameRecord } from './gameRecord';
 
 export const LEADERBOARD_MODES: LeaderboardMode[] = ['501', '301', 'mickeyMouse', 'bermuda'];

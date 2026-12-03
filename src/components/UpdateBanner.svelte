@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/index.svelte";
-  import { applyUpdate, dismissPwa, pwa } from "../pwa.svelte";
+  import { applyUpdate, dismissPwa, pwa } from "../platform/pwa.svelte";
 </script>
 
 {#if pwa.needRefresh || pwa.offlineReady}

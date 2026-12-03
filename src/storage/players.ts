@@ -1,5 +1,5 @@
 import { db, type PlayerRecord } from './db';
-import { newId } from '../ids';
+import { newId } from '../platform/ids';
 
 export const MAX_NAME_LENGTH = 20;
 

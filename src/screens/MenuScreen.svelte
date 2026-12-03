@@ -3,7 +3,7 @@
   import { t } from "../i18n/index.svelte";
   import { session } from "../session.svelte";
   import { gameMode, gamePlayers, isUnfinished, modeKey } from "../games";
-  import { setMuted, sound } from "../sound.svelte";
+  import { setMuted, sound } from "../platform/sound.svelte";
   import { onMount } from "svelte";
   import {
     hasData,

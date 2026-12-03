@@ -5,8 +5,8 @@
   import { replace, setLeaveGuard } from "../router.svelte";
   import { endGame, session } from "../session.svelte";
   import GameLayout from "./GameLayout.svelte";
-  import { playFanfare } from "../sound.svelte";
-  import { keepScreenOn } from "../wakelock";
+  import { playFanfare } from "../platform/sound.svelte";
+  import { keepScreenOn } from "../platform/wakelock";
 
   // Everything every game has in common: the layout, the win dialog, the leave dialog,
   // the Back-button guard and the finished screen. A game screen supplies only its own

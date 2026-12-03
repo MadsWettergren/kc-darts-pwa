@@ -10,10 +10,10 @@
   import X01Game from "./screens/X01Game.svelte";
   import CricketGame from "./screens/CricketGame.svelte";
   import BermudaGame from "./screens/BermudaGame.svelte";
-  import { initSound } from "./sound.svelte";
-  import { trackKeyboard } from "./viewport";
+  import { initSound } from "./platform/sound.svelte";
+  import { trackKeyboard } from "./platform/viewport";
   import UpdateBanner from "./components/UpdateBanner.svelte";
-  import { initPwa } from "./pwa.svelte";
+  import { initPwa } from "./platform/pwa.svelte";
   import SettingsScreen from "./screens/SettingsScreen.svelte";
   import { askForPersistentStorageOnFirstOpen } from "./storage/persist";
 
