@@ -37,6 +37,7 @@ KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and 
 - **Two layouts:** a single column in portrait and a three-column layout in landscape, chosen by the device's orientation. Long player lists scroll inside their own box, so the page never scrolls.
 - **Light and dark theme,** following the device's setting.
 - **Sound:** a click on every button and a fanfare when a game is won, with a mute button on the menu.
+- **The screen stays on during a game,** on browsers that support it, so the phone does not sleep between throws
 - **Works offline and installs like an app,** with a small banner when a new version is ready.
 - **Phone details:** player names start with a capital letter, and dialogs move up above the on-screen keyboard.
 
@@ -189,6 +190,7 @@ src/
   sound.svelte.ts         Click and fanfare, and the mute setting
   pwa.svelte.ts           Registers the service worker and tracks "update ready"
   viewport.ts             Measures the on-screen keyboard so dialogs can move above it
+  wakelock.ts             Keeps the screen on while a game is on screen
   engines/
     x01.ts                501 and 301 rules
     cricket.ts            Mickey Mouse rules
@@ -337,7 +339,6 @@ A change to the stored data needs a **new** version in `src/storage/db.ts`, with
 - Backup of all data to a file, and restoring it
 - Statistics: games played, win rate per mode, average points per turn, and head-to-head between two players
 - English translation, with a language setting
-- Keeping the screen on during a game
 - A cleaner folder structure, because many files sit directly in `src` and a few other folders
 - A choice of license
 

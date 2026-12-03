@@ -6,6 +6,7 @@
   import { endGame, session } from "../session.svelte";
   import GameLayout from "./GameLayout.svelte";
   import { playFanfare } from "../sound.svelte";
+  import { keepScreenOn } from "../wakelock";
 
   // Everything every game has in common: the layout, the win dialog, the leave dialog,
   // the Back-button guard and the finished screen. A game screen supplies only its own
@@ -52,6 +53,14 @@
   let leaveDialog = $state<HTMLDialogElement>();
 
   const pending = $derived(status === "roundWon" || status === "gameWon");
+
+  // The screen stays on while the game is being played, and not on the finished screen.
+  const live = $derived(status !== "finished");
+
+  $effect(() => {
+    if (!live) return;
+    return keepScreenOn();
+  });
 
   // Open and close the native dialog to match the game status.
   $effect(() => {
