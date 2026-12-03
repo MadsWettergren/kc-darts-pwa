@@ -1,7 +1,7 @@
-import { MAX_FIRST_TO, MAX_PLAYERS, MIN_FIRST_TO, MIN_PLAYERS } from '../engines/x01';
-import { db, type GameRecord, type GameRecordPlayer, type GameRecordStats, type LeaderboardMode } from './db';
-import { LEADERBOARD_MODES } from './leaderboard';
-import { MAX_NAME_LENGTH } from './players';
+import { MAX_FIRST_TO, MAX_PLAYERS, MIN_FIRST_TO, MIN_PLAYERS } from '../../engines/x01';
+import { db, type GameRecord, type GameRecordPlayer, type GameRecordStats, type LeaderboardMode } from '../db';
+import { LEADERBOARD_MODES } from '../games/leaderboard';
+import { MAX_NAME_LENGTH } from '../players';
 
 // Backup and restore. A backup is one JSON file with the players, the leaderboard and the history
 // of finished games. The game in progress is left out: it is temporary, and restoring an old

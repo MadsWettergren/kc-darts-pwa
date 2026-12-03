@@ -1,11 +1,11 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import * as bermuda from '../engines/bermuda';
-import * as cricket from '../engines/cricket';
-import * as x01 from '../engines/x01';
-import type { Game } from '../domain/games';
+import * as bermuda from '../../engines/bermuda';
+import * as cricket from '../../engines/cricket';
+import * as x01 from '../../engines/x01';
+import type { Game } from '../../domain/games';
 import { SAVE_VERSION, clearCurrentGame, loadCurrentGame, saveCurrentGame } from './currentGame';
-import { db } from './db';
+import { db } from '../db';
 
 const PLAYERS = [
   { id: 'a', name: 'Anna' },

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createGame } from '../engines/x01';
+import { createGame } from '../../engines/x01';
 import {
   BACKUP_FORMAT_VERSION,
   BackupError,
@@ -13,10 +13,10 @@ import {
   summarizeBackup,
   type BackupFile,
 } from './backup';
-import { loadCurrentGame, saveCurrentGame } from './currentGame';
-import { db, type GameRecord } from './db';
-import { getLeaderboard } from './leaderboard';
-import { MAX_NAME_LENGTH, addPlayer, listPlayers } from './players';
+import { loadCurrentGame, saveCurrentGame } from '../games/currentGame';
+import { db, type GameRecord } from '../db';
+import { getLeaderboard } from '../games/leaderboard';
+import { MAX_NAME_LENGTH, addPlayer, listPlayers } from '../players';
 
 function sample(): BackupFile {
   return {

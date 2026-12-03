@@ -1,4 +1,4 @@
-import { db } from './db';
+import { db } from '../db';
 
 // When the last backup was made, and when to remind about the next one. The date is a
 // per-device preference, so like the mute setting it lives in localStorage.

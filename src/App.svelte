@@ -15,7 +15,7 @@
   import UpdateBanner from "./components/UpdateBanner.svelte";
   import { initPwa } from "./platform/pwa.svelte";
   import SettingsScreen from "./screens/SettingsScreen.svelte";
-  import { askForPersistentStorageOnFirstOpen } from "./storage/persist";
+  import { askForPersistentStorageOnFirstOpen } from "./storage/safety/persist";
 
   const route = $derived(router.route);
   const game = $derived(session.game);

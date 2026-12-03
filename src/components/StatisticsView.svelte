@@ -13,7 +13,7 @@
     type ModeFilter,
   } from "../domain/statistics";
   import type { GameRecord } from "../storage/db";
-  import { listGames } from "../storage/games";
+  import { listGames } from "../storage/games/finishedGames";
 
   const MODES: ModeFilter[] = ["all", "501", "301", "mickeyMouse", "bermuda"];
 

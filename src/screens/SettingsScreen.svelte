@@ -18,14 +18,14 @@
     summarizeBackup,
     type BackupErrorCode,
     type BackupFile,
-  } from "../storage/backup";
-  import { readLastBackup, writeLastBackup } from "../storage/backupStatus";
-  import { loadCurrentGame } from "../storage/currentGame";
+  } from "../storage/safety/backup";
+  import { readLastBackup, writeLastBackup } from "../storage/safety/backupStatus";
+  import { loadCurrentGame } from "../storage/games/currentGame";
   import {
     isStoragePersistent,
     requestPersistentStorage,
-  } from "../storage/persist";
-  import { isWipeConfirmed, wipeAllData } from "../storage/wipe";
+  } from "../storage/safety/persist";
+  import { isWipeConfirmed, wipeAllData } from "../storage/safety/wipe";
 
   type Counts = { players: number; gameWins: number; games: number };
   // What the confirmation dialog shows: the file, and what is on the device now.

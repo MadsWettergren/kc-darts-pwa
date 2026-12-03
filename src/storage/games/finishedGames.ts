@@ -1,4 +1,4 @@
-import { db, type GameRecord } from './db';
+import { db, type GameRecord } from '../db';
 
 // Every finished game, for the statistics.
 export function listGames(): Promise<GameRecord[]> {

@@ -8,7 +8,7 @@
     LEADERBOARD_MODES,
     getLeaderboard,
     type RankedRow,
-  } from "../storage/leaderboard";
+  } from "../storage/games/leaderboard";
 
   const medals = ["🥇", "🥈", "🥉"];
 

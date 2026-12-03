@@ -1,5 +1,5 @@
 import { LAST_BACKUP_KEY } from './backupStatus';
-import { db } from './db';
+import { db } from '../db';
 
 // Deletes ALL the data on this device. Every table of the database is cleared, so a table that
 // is added later is wiped too, without anyone having to remember it. It is all one

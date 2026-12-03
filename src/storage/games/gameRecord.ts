@@ -1,5 +1,5 @@
-import { gameMode, gameStatus, gameWinnerId, type Game } from '../domain/games';
-import type { GameRecord } from './db';
+import { gameMode, gameStatus, gameWinnerId, type Game } from '../../domain/games';
+import type { GameRecord } from '../db';
 
 // Turns a finished game into the record that is kept for the statistics. It copies what it
 // needs, so the record shares nothing with the game it came from.

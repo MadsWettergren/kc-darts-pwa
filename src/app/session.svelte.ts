@@ -1,10 +1,10 @@
 import { createGame as createCricket, type CricketSetup } from '../engines/cricket';
 import { createGame as createX01, type GameSetup as X01Setup } from '../engines/x01';
 import { gameStatus, type Game } from '../domain/games';
-import { clearCurrentGame, loadCurrentGame, saveCurrentGame } from '../storage/currentGame';
-import { recordFinishedGame } from '../storage/leaderboard';
+import { clearCurrentGame, loadCurrentGame, saveCurrentGame } from '../storage/games/currentGame';
+import { recordFinishedGame } from '../storage/games/leaderboard';
 import { createGame as createBermuda, type BermudaSetup } from '../engines/bermuda';
-import { requestPersistentStorage } from '../storage/persist';
+import { requestPersistentStorage } from '../storage/safety/persist';
 
 // The engines only ever return new objects, so the game is not made deeply reactive.
 let game = $state.raw<Game | null>(null);

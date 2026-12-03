@@ -9,7 +9,7 @@
     hasData,
     needsBackupReminder,
     readLastBackup,
-  } from "../storage/backupStatus";
+  } from "../storage/safety/backupStatus";
 
   const logo = import.meta.env.BASE_URL + "appicon.png";
 

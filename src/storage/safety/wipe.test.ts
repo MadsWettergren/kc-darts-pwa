@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createGame } from '../engines/x01';
+import { createGame } from '../../engines/x01';
 import { LAST_BACKUP_KEY } from './backupStatus';
-import { loadCurrentGame, saveCurrentGame } from './currentGame';
-import { db } from './db';
-import { addPlayer, listPlayers } from './players';
+import { loadCurrentGame, saveCurrentGame } from '../games/currentGame';
+import { db } from '../db';
+import { addPlayer, listPlayers } from '../players';
 import { isWipeConfirmed, wipeAllData } from './wipe';
 
 let store: Map<string, string>;
