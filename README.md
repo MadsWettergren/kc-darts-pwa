@@ -6,7 +6,7 @@ The interface is in Danish. An English translation is planned.
 
 KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and SQLite. The behaviour of the original is kept, and the places where the original left a rule open have been decided (see [Game rules](#game-rules)).
 
-**Live app:** `https://<your-username>.github.io/kc-darts-pwa/`
+**Live app:** `https://madswettergren.github.io/kc-darts-pwa/`
 
 ## Contents
 
@@ -44,20 +44,20 @@ KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and 
 
 Open the live app in the phone's browser first.
 
-- **Android (Chrome):** open the browser menu and choose *Install app* (or *Add to Home screen*).
-- **Android (Firefox):** open the menu and choose *Install*.
-- **iPhone or iPad (Safari):** tap the share button and choose *Add to Home Screen*.
+- **Android (Chrome):** open the browser menu and choose _Install app_ (or _Add to Home screen_).
+- **Android (Firefox):** open the menu and choose _Install_.
+- **iPhone or iPad (Safari):** tap the share button and choose _Add to Home Screen_.
 
 An installed app opens full screen, works with no connection, and has its own icon. On a desktop computer, Chrome and Edge can install it from the address bar. Firefox on desktop can use the app but cannot install it.
 
 ## Using the app
 
-1. **Menu.** Pick a game mode, or press *Fortsæt spil* to continue an unfinished game. *Spillere* manages players and *Rangliste* shows the leaderboard. The speaker button in the top right mutes the sound.
+1. **Menu.** Pick a game mode, or press _Fortsæt spil_ to continue an unfinished game. _Spillere_ manages players and _Rangliste_ shows the leaderboard. The speaker button in the top right mutes the sound.
 2. **Players.** Add players first. A name is 1 to 20 characters. Deleting a player asks for confirmation and keeps that player's leaderboard rows.
-3. **Select players.** Choose players in the order they should throw (use the arrows to reorder), set *Først til* and press *Start spil*. If an unfinished game is saved, you are asked whether to replace it.
-4. **Play.** The big green number is the current player's score (in Bermuda Triangle, the points of the current turn). Tap the pad, then press *Bekræft* to end the turn. *Fortryd* takes back the last dart, or hands the turn back after a *Bekræft*.
-5. **Winning.** When a round is won, a dialog asks for confirmation. *Annuller* takes the winning move back. Confirming a game win plays the fanfare and records the win on the leaderboard.
-6. **Leaving.** *Forlad*, or the browser's Back button, asks first. Leaving keeps the game, and it can be continued from the menu. Only one game is saved at a time.
+3. **Select players.** Choose players in the order they should throw (use the arrows to reorder), set _Først til_ and press _Start spil_. If an unfinished game is saved, you are asked whether to replace it.
+4. **Play.** The big green number is the current player's score (in Bermuda Triangle, the points of the current turn). Tap the pad, then press _Bekræft_ to end the turn. _Fortryd_ takes back the last dart, or hands the turn back after a _Bekræft_.
+5. **Winning.** When a round is won, a dialog asks for confirmation. _Annuller_ takes the winning move back. Confirming a game win plays the fanfare and records the win on the leaderboard.
+6. **Leaving.** _Forlad_, or the browser's Back button, asks first. Leaving keeps the game, and it can be continued from the menu. Only one game is saved at a time.
 
 ## Game rules
 
@@ -66,7 +66,7 @@ Everything below is how the app behaves. Rules that the original app left open a
 ### Common to all games
 
 - 2 to 8 players, and First to N from 1 to 10.
-- Every tap is one dart. There is no limit of three darts per turn: a turn ends only when *Bekræft* is pressed, and an empty turn counts as zero.
+- Every tap is one dart. There is no limit of three darts per turn: a turn ends only when _Bekræft_ is pressed, and an empty turn counts as zero.
 - The turn passes in the chosen order and wraps around.
 - A round win counts only when it is confirmed. **(decided)** The starting player moves on by one every round, whoever won it.
 - A game ends when a player reaches First to N round wins.
@@ -101,7 +101,7 @@ Fifteen rounds (stages), always in this order:
 - **Number rounds (11 to 20):** one big button. Each tap scores that number, so a treble 11 is three taps.
 - **Double, Treble, Outer and Inner:** a grid of 1 to 20. A tap scores the number times 2 for Double, times 3 for Treble, and times 1 for Outer and Inner.
 - **Bull:** one big button, 25 per tap. Two taps make a bullseye, 50.
-- The taps of a turn add up in a pending score, shown as *denne tur*. It is added to the player's total when the turn is confirmed.
+- The taps of a turn add up in a pending score, shown as _denne tur_. It is added to the player's total when the turn is confirmed.
 - **Halving:** confirming a turn with 0 pending halves the player's total, rounding down.
 - Every player has one turn in a round, starting with the round's starting player. After the last player confirms, the next round begins.
 - **Undo** first takes back pending taps one by one. When there are none, it takes back the last confirmed turn, including a halving or the end of a round. **(decided)**
@@ -136,7 +136,7 @@ Everything is stored in the browser on the device you use, and nothing is sent a
 ### Set up and run
 
 ```bash
-git clone https://github.com/<your-username>/kc-darts-pwa.git
+git clone https://github.com/madswettergren/kc-darts-pwa.git
 cd kc-darts-pwa
 npm install
 npm run dev
@@ -146,15 +146,15 @@ The app opens at `http://localhost:5173`.
 
 ### Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Starts the development server with live reload |
-| `npm run dev -- --host` | The same, but reachable from other devices on your network |
-| `npm run build` | Builds the app into `dist/`, with the service worker and manifest |
-| `npm run preview` | Serves the built app on `http://localhost:4173`, for testing offline use |
-| `npm run check` | Type-checks the Svelte and TypeScript code |
-| `npm test` | Runs the tests and keeps watching for changes |
-| `npm run test:run` | Runs the tests once |
+| Command                 | What it does                                                             |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`           | Starts the development server with live reload                           |
+| `npm run dev -- --host` | The same, but reachable from other devices on your network               |
+| `npm run build`         | Builds the app into `dist/`, with the service worker and manifest        |
+| `npm run preview`       | Serves the built app on `http://localhost:4173`, for testing offline use |
+| `npm run check`         | Type-checks the Svelte and TypeScript code                               |
+| `npm test`              | Runs the tests and keeps watching for changes                            |
+| `npm run test:run`      | Runs the tests once                                                      |
 
 ### Trying it on a phone
 
@@ -219,7 +219,7 @@ Each game is a function `reduce(state, action) => new state`, with no Svelte, no
 
 - **State** holds the players, whose turn it is, who started the round, a status (`playing`, `roundWon`, `gameWon` or `finished`) and a turn log.
 - **Actions** are `tap`, `confirm`, `undo` and `confirmWin`.
-- **Undo** pops the last entry of the turn log and reverses it. That is also how *Annuller* on the win dialog works.
+- **Undo** pops the last entry of the turn log and reverses it. That is also how _Annuller_ on the win dialog works.
 - **An ignored action returns the very same state object.** The screen compares before and after to see that nothing happened, which is how the bust warning works.
 - **A win is counted only when it is confirmed.** Reaching the goal changes the status to `roundWon` or `gameWon`, and `confirmWin` does the counting.
 
@@ -245,11 +245,11 @@ The modes are `501`, `301`, `mickeyMouse` and `bermuda`. An unknown address show
 
 IndexedDB is accessed through [Dexie](https://dexie.org/). The database is versioned:
 
-| Version | Stores |
-| --- | --- |
-| 1 | `players` |
-| 2 | adds `currentGame` |
-| 3 | adds `leaderboard` |
+| Version | Stores             |
+| ------- | ------------------ |
+| 1       | `players`          |
+| 2       | adds `currentGame` |
+| 3       | adds `leaderboard` |
 
 The saved game has its own `SAVE_VERSION` (currently 2), checked when it is loaded. A save that is from another version, or whose shape does not match its kind of game, is discarded instead of crashing the app.
 
@@ -277,11 +277,11 @@ Run `npm run check` and `npm run test:run` before committing. The deployment wor
 
 The app is published to GitHub Pages by `.github/workflows/deploy.yml`. Every push to `main` type-checks, tests and builds the app, and then publishes it.
 
-One-time setup in the repository: open *Settings*, then *Pages*, and under *Build and deployment* set *Source* to **GitHub Actions**.
+One-time setup in the repository: open _Settings_, then _Pages_, and under _Build and deployment_ set _Source_ to **GitHub Actions**.
 
 The app lives at `https://<your-username>.github.io/<repository>/`, so the build needs that base path. The workflow sets the environment variable `BASE_PATH` from the repository's name, and `vite.config.ts` reads it. Locally, `BASE_PATH` is not set and the base is `/`. All file addresses in the code go through `import.meta.env.BASE_URL`, so they work under both.
 
-To publish by hand, run the workflow from the *Actions* tab.
+To publish by hand, run the workflow from the _Actions_ tab.
 
 ## How to change things
 
