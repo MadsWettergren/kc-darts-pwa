@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Game } from '../games';
+import type { Game } from '../domain/games';
 
 export interface PlayerRecord {
   id: string;

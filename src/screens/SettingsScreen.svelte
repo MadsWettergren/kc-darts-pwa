@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { canShareBackup, downloadBackup, shareBackup } from "../platform/backupFile";
   import type { MessageKey } from "../i18n/da";
-  import { formatDate } from "../format";
+  import { formatDate } from "../i18n/format";
   import { i18n, setLocale, t } from "../i18n/index.svelte";
   import { LANGUAGE_NAMES, LOCALES } from "../i18n/locale";
   import { navigate } from "../app/router.svelte";

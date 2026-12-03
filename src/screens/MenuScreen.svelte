@@ -2,7 +2,7 @@
   import { navigate } from "../app/router.svelte";
   import { t } from "../i18n/index.svelte";
   import { session } from "../app/session.svelte";
-  import { gameMode, gamePlayers, isUnfinished, modeKey } from "../games";
+  import { gameMode, gamePlayers, isUnfinished, modeKey } from "../domain/games";
   import { setMuted, sound } from "../platform/sound.svelte";
   import { onMount } from "svelte";
   import {

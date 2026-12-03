@@ -8,7 +8,7 @@
     reduce,
     type Action,
   } from "../engines/bermuda";
-  import type { Game } from "../games";
+  import type { Game } from "../domain/games";
   import type { MessageKey } from "../i18n/da";
   import { t } from "../i18n/index.svelte";
   import { session, setGame, startBermuda } from "../app/session.svelte";

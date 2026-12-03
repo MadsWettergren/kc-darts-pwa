@@ -1,6 +1,6 @@
 <script lang="ts">
   import StatisticsView from "../components/StatisticsView.svelte";
-  import { modeKey } from "../games";
+  import { modeKey } from "../domain/games";
   import { t } from "../i18n/index.svelte";
   import { navigate } from "../app/router.svelte";
   import type { LeaderboardMode } from "../storage/db";

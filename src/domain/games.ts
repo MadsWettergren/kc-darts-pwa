@@ -1,8 +1,8 @@
-import { gameWinnerId as bermudaWinnerId, type BermudaState } from './engines/bermuda';
-import type { CricketState } from './engines/cricket';
-import type { X01State } from './engines/x01';
-import type { MessageKey } from './i18n/da';
-import type { LeaderboardMode } from './storage/db';
+import { gameWinnerId as bermudaWinnerId, type BermudaState } from '../engines/bermuda';
+import type { CricketState } from '../engines/cricket';
+import type { X01State } from '../engines/x01';
+import type { MessageKey } from '../i18n/da';
+import type { LeaderboardMode } from '../storage/db';
 
 // A game in progress, tagged with its kind. The engines know nothing about this wrapper:
 // they stay pure, and only the session, the saved game and the leaderboard use it.

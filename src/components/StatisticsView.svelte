@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { formatDate, formatDecimal, formatPercent } from "../format";
-  import { modeKey } from "../games";
+  import { formatDate, formatDecimal, formatPercent } from "../i18n/format";
+  import { modeKey } from "../domain/games";
   import { i18n, t } from "../i18n/index.svelte";
   import {
     firstGameAt,
@@ -11,7 +11,7 @@
     mostCommonOpponentId,
     playerStats,
     type ModeFilter,
-  } from "../statistics";
+  } from "../domain/statistics";
   import type { GameRecord } from "../storage/db";
   import { listGames } from "../storage/games";
 

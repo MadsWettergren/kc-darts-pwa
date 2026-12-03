@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import * as bermuda from './engines/bermuda';
-import * as cricket from './engines/cricket';
-import * as x01 from './engines/x01';
+import * as bermuda from '../engines/bermuda';
+import * as cricket from '../engines/cricket';
+import * as x01 from '../engines/x01';
 import { gameMode, gamePlayers, gameStatus, gameWinnerId, isUnfinished, type Game } from './games';
 
 const PLAYERS = [

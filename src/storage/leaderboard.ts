@@ -1,4 +1,4 @@
-import { gameMode, gamePlayers, gameStatus, gameWinnerId, type Game } from '../games';
+import { gameMode, gamePlayers, gameStatus, gameWinnerId, type Game } from '../domain/games';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
 import { newId } from '../platform/ids';
 import { buildGameRecord } from './gameRecord';

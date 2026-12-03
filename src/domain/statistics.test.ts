@@ -7,7 +7,7 @@ import {
   mostCommonOpponentId,
   playerStats,
 } from './statistics';
-import type { GameRecord, LeaderboardMode } from './storage/db';
+import type { GameRecord, LeaderboardMode } from '../storage/db';
 
 type Stats = NonNullable<GameRecord['players'][number]['stats']>;
 type P = { id: string; wins: number; name?: string; stats?: Stats };

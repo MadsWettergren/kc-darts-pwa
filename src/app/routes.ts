@@ -1,4 +1,4 @@
-import { PLAYABLE_MODES, type PlayableMode } from '../games';
+import { PLAYABLE_MODES, type PlayableMode } from '../domain/games';
 
 export type Mode = PlayableMode;
 

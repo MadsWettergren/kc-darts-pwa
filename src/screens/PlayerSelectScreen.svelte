@@ -11,7 +11,7 @@
   import type { Mode } from "../app/routes";
   import { t } from "../i18n/index.svelte";
   import { navigate } from "../app/router.svelte";
-  import { isUnfinished, modeKey } from "../games";
+  import { isUnfinished, modeKey } from "../domain/games";
   import {
     session,
     startBermuda,

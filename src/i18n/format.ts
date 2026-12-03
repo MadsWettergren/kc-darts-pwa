@@ -1,7 +1,7 @@
 // How numbers and dates are shown. They follow the language: Danish writes 62,4 and 58 % and
 // 3. december 2026, English writes 62.4 and 58% and 3 December 2026.
 
-import { INTL_LOCALE, type Locale } from './i18n/locale';
+import { INTL_LOCALE, type Locale } from './locale';
 
 export const DASH = '–'; // shown where there is no number, for example the average of nobody
 const NBSP = '\u00a0'; // a space that never breaks the line, so "58 %" stays together

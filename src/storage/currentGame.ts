@@ -1,7 +1,7 @@
 import { STAGES, type BermudaState } from '../engines/bermuda';
 import { TARGETS, type CricketState } from '../engines/cricket';
 import type { X01State } from '../engines/x01';
-import { gameStatus, type Game } from '../games';
+import { gameStatus, type Game } from '../domain/games';
 import { db } from './db';
 
 // Bump this when the shape of a saved game changes in a way old saves cannot survive.

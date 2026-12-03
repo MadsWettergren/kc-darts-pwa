@@ -1,4 +1,4 @@
-import type { GameRecord, LeaderboardMode } from './storage/db';
+import type { GameRecord, LeaderboardMode } from '../storage/db';
 
 // Statistics, worked out from the records of finished games. These are plain functions: they
 // read the records they are given and change nothing, so they are easy to test and the screen

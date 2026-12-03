@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as cricket from '../engines/cricket';
 import { createGame, reduce, type StartScore, type X01State } from '../engines/x01';
-import type { Game } from '../games';
+import type { Game } from '../domain/games';
 import { loadCurrentGame, saveCurrentGame } from './currentGame';
 import { db, type LeaderboardMode, type LeaderboardRecord } from './db';
 import { getLeaderboard, rankRows, recordFinishedGame } from './leaderboard';
