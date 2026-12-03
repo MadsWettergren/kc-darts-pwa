@@ -4,6 +4,12 @@
   import { session } from "../session.svelte";
   import { gameMode, gamePlayers, isUnfinished, modeKey } from "../games";
   import { setMuted, sound } from "../sound.svelte";
+  import { onMount } from "svelte";
+  import {
+    hasData,
+    needsBackupReminder,
+    readLastBackup,
+  } from "../storage/backupStatus";
 
   const logo = import.meta.env.BASE_URL + "appicon.png";
 
@@ -11,6 +17,17 @@
   const saved = $derived(
     session.game && isUnfinished(session.game) ? session.game : null,
   );
+
+  // A reminder to take a backup, shown only when there is something to lose.
+  let remind = $state(false);
+
+  onMount(async () => {
+    try {
+      remind = needsBackupReminder(readLastBackup(), await hasData());
+    } catch {
+      remind = false;
+    }
+  });
 </script>
 
 <main>
@@ -39,9 +56,57 @@
       {/if}
     </svg>
   </button>
+  <button
+    class="settings"
+    aria-label={t("menu.settings")}
+    onclick={() => navigate("/settings")}
+  >
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="21" y1="4" x2="14" y2="4" /><line
+        x1="10"
+        y1="4"
+        x2="3"
+        y2="4"
+      />
+      <line x1="21" y1="12" x2="12" y2="12" /><line
+        x1="8"
+        y1="12"
+        x2="3"
+        y2="12"
+      />
+      <line x1="21" y1="20" x2="16" y2="20" /><line
+        x1="12"
+        y1="20"
+        x2="3"
+        y2="20"
+      />
+      <line x1="14" y1="2" x2="14" y2="6" /><line
+        x1="8"
+        y1="10"
+        x2="8"
+        y2="14"
+      />
+      <line x1="16" y1="18" x2="16" y2="22" />
+    </svg>
+  </button>
   <div class="brand">
     <img class="logo" src={logo} alt="" />
     <h1>{t("app.title")}</h1>
+    {#if remind}
+      <button class="remind" onclick={() => navigate("/settings")}>
+        {t("menu.backupReminder")}
+      </button>
+    {/if}
   </div>
 
   <div class="buttons">
@@ -202,5 +267,23 @@
     display: grid;
     place-content: center;
     border-radius: 50%;
+  }
+
+  .settings {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    display: grid;
+    place-content: center;
+    border-radius: 50%;
+  }
+
+  .remind {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    padding: 0.4rem 0.8rem;
   }
 </style>

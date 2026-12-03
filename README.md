@@ -40,6 +40,7 @@ KC Dart is a rebuild of an earlier Android app that was made with .NET MAUI and 
 - **The screen stays on during a game,** on browsers that support it, so the phone does not sleep between throws
 - **Works offline and installs like an app,** with a small banner when a new version is ready.
 - **Phone details:** player names start with a capital letter, and dialogs move up above the on-screen keyboard.
+- **Backup and restore:** save your players and leaderboards to a file, and restore them later. A restore replaces everything on the device and never merges, and the app says so clearly before it does anything.
 
 ## Install it on your phone
 
@@ -124,7 +125,7 @@ Everything is stored in the browser on the device you use, and nothing is sent a
 - **localStorage** holds only the mute setting.
 - Data is per browser and per device. Your phone and your tablet each have their own players and leaderboards.
 - Clearing the site's data, or a browser that cleans up storage, deletes everything. Installing the app to the home screen makes this less likely. Safari in particular can remove the data of sites that have not been used for a while.
-- There is **no export or backup yet**. It is planned (see [Status and roadmap](#status-and-roadmap)).
+- Use _Indstillinger_ to save a backup file (and share it from your phone). A restore **replaces** everything on the device with the file's contents. The game in progress is not part of a backup.
 
 ## Getting started (development)
 
@@ -191,6 +192,7 @@ src/
   pwa.svelte.ts           Registers the service worker and tracks "update ready"
   viewport.ts             Measures the on-screen keyboard so dialogs can move above it
   wakelock.ts             Keeps the screen on while a game is on screen
+  backupFile.ts           Saving and sharing the backup file in the browser
   engines/
     x01.ts                501 and 301 rules
     cricket.ts            Mickey Mouse rules
@@ -200,6 +202,9 @@ src/
     players.ts            Add, rename, list and delete players
     currentGame.ts        Save, load and validate the game in progress
     leaderboard.ts        Record finished games and rank the players
+    backup.ts             Creates, checks and restores backups
+    backupStatus.ts       The date of the last backup, and the reminder
+    persist.ts            Asks the browser to protect the data
   i18n/
     da.ts                 Every Danish text, by key
     index.svelte.ts       The t() function that looks texts up
@@ -239,7 +244,7 @@ A game screen (`X01Game`, `CricketGame`, `BermudaGame`) supplies its own pad, pl
 
 The app uses hash routes, so it works on any static host and the browser's Back button works:
 
-`#/` (menu), `#/players`, `#/leaderboard`, `#/select/<mode>`, `#/game/<mode>`
+`#/` (menu), `#/players`, `#/leaderboard`, `#/select/<mode>`, `#/game/<mode>`, `#/settings`
 
 The modes are `501`, `301`, `mickeyMouse` and `bermuda`. An unknown address shows the menu. While a game is unfinished, leaving it (including with the browser's Back button) asks first.
 
@@ -336,7 +341,6 @@ A change to the stored data needs a **new** version in `src/storage/db.ts`, with
 
 **Planned**
 
-- Backup of all data to a file, and restoring it
 - Statistics: games played, win rate per mode, average points per turn, and head-to-head between two players
 - English translation, with a language setting
 - A cleaner folder structure, because many files sit directly in `src` and a few other folders

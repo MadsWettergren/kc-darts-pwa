@@ -6,6 +6,7 @@ export type Route =
   | { name: 'menu' }
   | { name: 'players' }
   | { name: 'leaderboard' }
+  | { name: 'settings' }
   | { name: 'select'; mode: Mode }
   | { name: 'game'; mode: Mode };
 
@@ -18,6 +19,7 @@ export function parseRoute(hash: string): Route {
 
   if (parts.length === 1 && first === 'players') return { name: 'players' };
   if (parts.length === 1 && first === 'leaderboard') return { name: 'leaderboard' };
+  if (parts.length === 1 && first === 'settings') return { name: 'settings' };
   if (parts.length === 2 && mode && first === 'select') return { name: 'select', mode };
   if (parts.length === 2 && mode && first === 'game') return { name: 'game', mode };
   return { name: 'menu' };

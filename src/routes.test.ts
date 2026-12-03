@@ -9,6 +9,7 @@ describe('parseRoute', () => {
   it('finds the players and leaderboard screens', () => {
     expect(parseRoute('#/players')).toEqual({ name: 'players' });
     expect(parseRoute('#/leaderboard')).toEqual({ name: 'leaderboard' });
+    expect(parseRoute('#/settings')).toEqual({ name: 'settings' });
   });
 
   it('ignores a trailing slash', () => {

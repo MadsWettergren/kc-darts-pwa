@@ -113,6 +113,53 @@ export const da = {
   'pwa.later': 'Senere',
   'pwa.offlineReady': 'Klar til brug uden internet.',
   'pwa.ok': 'OK',
+
+  'menu.settings': 'Indstillinger',
+  'menu.backupReminder': 'Husk at tage en sikkerhedskopi',
+
+  'count.player.one': '1 spiller',
+  'count.player.other': '{n} spillere',
+  'count.win.one': '1 vundet spil',
+  'count.win.other': '{n} vundne spil',
+
+  'settings.title': 'Indstillinger',
+  'settings.backup': 'Sikkerhedskopi',
+  'settings.backupText':
+    'Gem dine spillere og ranglister i en fil, så de ikke går tabt, hvis browserens data bliver slettet, eller du får en ny telefon. Det igangværende spil er ikke med.',
+  'settings.save': 'Gem sikkerhedskopi',
+  'settings.share': 'Del sikkerhedskopi',
+  'settings.saved': 'Sikkerhedskopien er gemt som {name}.',
+  'settings.shared': 'Sikkerhedskopien er delt.',
+  'settings.saveFailed': 'Sikkerhedskopien kunne ikke laves. Prøv igen.',
+  'settings.lastBackup': 'Seneste sikkerhedskopi: {date}',
+  'settings.neverBackedUp': 'Der er ikke lavet nogen sikkerhedskopi endnu.',
+
+  'settings.restore': 'Gendan fra fil',
+  'settings.restoreWarning':
+    'Gendan erstatter alt på denne enhed med indholdet i filen. Det bliver ikke lagt sammen med det, der er her nu.',
+  'settings.restoreTitle': 'Erstat alt på denne enhed?',
+  'settings.restoreReplace':
+    'Dette erstatter alt. Det lægges ikke sammen. Alt på denne enhed bliver slettet og erstattet af indholdet i filen.',
+  'settings.nowOnDevice': 'Nu på denne enhed',
+  'settings.inFile': 'I filen (lavet {date})',
+  'settings.gameDeleted': 'Det igangværende spil slettes også.',
+  'settings.confirmReplace': 'Erstat alt',
+  'settings.restored': 'Gendannet. Nu på denne enhed: {counts}.',
+  'settings.restoreFailed': 'Kunne ikke gendanne. Der er ikke ændret noget.',
+  'settings.error.unreadable': 'Filen kunne ikke åbnes.',
+  'settings.error.notJson': 'Filen kan ikke læses som en sikkerhedskopi.',
+  'settings.error.notABackup': 'Filen er ikke en sikkerhedskopi fra KC Dart.',
+  'settings.error.newerVersion':
+    'Sikkerhedskopien er lavet med en nyere version af appen. Opdater appen først.',
+  'settings.error.invalid': 'Sikkerhedskopien er beskadiget eller har ugyldigt indhold.',
+  'settings.error.tooLarge': 'Filen er for stor til at være en sikkerhedskopi.',
+
+  'settings.storage': 'Lagring',
+  'settings.storageProtected': 'Dine data er beskyttet mod automatisk sletning.',
+  'settings.storageNotProtected':
+    'Browseren kan slette dine data, hvis telefonen mangler plads. Tag en sikkerhedskopi.',
+  'settings.protect': 'Beskyt lagring',
+  'settings.protectFailed': 'Browseren ville ikke beskytte lagringen.',
 } as const;
 
 export type MessageKey = keyof typeof da;

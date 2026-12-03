@@ -4,6 +4,7 @@ import { gameStatus, type Game } from './games';
 import { clearCurrentGame, loadCurrentGame, saveCurrentGame } from './storage/currentGame';
 import { recordFinishedGame } from './storage/leaderboard';
 import { createGame as createBermuda, type BermudaSetup } from './engines/bermuda';
+import { requestPersistentStorage } from './storage/persist';
 
 // The engines only ever return new objects, so the game is not made deeply reactive.
 let game = $state.raw<Game | null>(null);
@@ -38,7 +39,9 @@ function persist(next: Game, previous: Game | null) {
   let job: Promise<void>;
   if (gameStatus(next) === 'finished') {
     const alreadyRecorded = previous !== null && gameStatus(previous) === 'finished';
-    job = alreadyRecorded ? Promise.resolve() : recordFinishedGame(next);
+    job = alreadyRecorded
+      ? Promise.resolve()
+      : recordFinishedGame(next).then(() => void requestPersistentStorage());
   } else {
     job = saveCurrentGame(next);
   }

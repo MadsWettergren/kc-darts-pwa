@@ -14,6 +14,7 @@
   import { trackKeyboard } from "./viewport";
   import UpdateBanner from "./components/UpdateBanner.svelte";
   import { initPwa } from "./pwa.svelte";
+  import SettingsScreen from "./screens/SettingsScreen.svelte";
 
   const route = $derived(router.route);
   const game = $derived(session.game);
@@ -41,6 +42,8 @@
   <PlayersScreen />
 {:else if route.name === "leaderboard"}
   <LeaderboardScreen />
+{:else if route.name === "settings"}
+  <SettingsScreen />
 {:else if route.name === "select"}
   <PlayerSelectScreen mode={route.mode} />
 {:else if route.name === "game" && game}
